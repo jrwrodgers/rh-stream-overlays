@@ -1,0 +1,123 @@
+@import url("https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@600;700;800;900&display=swap");
+@import url("../heat.css");
+
+.page-streamclass {
+    min-height: 100vh;
+}
+
+.leaderboard-canvas {
+    gap: 1.25rem;
+}
+
+.leaderboard-header {
+    border-bottom: 2px solid var(--apex-accent);
+}
+
+#header .left {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+#header h1 {
+    margin: 0;
+}
+
+.leaderboard {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.leaderboard > p {
+    background: rgba(0, 10, 25, 0.8);
+    border-left: 3px solid var(--apex-accent);
+    border-radius: 6px;
+    padding: 1rem 1.25rem;
+    font-size: 1.1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--apex-text-secondary);
+}
+
+.column {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.entry {
+    position: relative;
+    background: rgba(0, 10, 25, 0.8);
+    color: var(--apex-text-primary);
+    border-left: 3px solid var(--apex-accent);
+    border-radius: 6px;
+    min-height: 64px;
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.entry.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.entry > .position {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px 0 0 6px;
+    font-family: "Orbitron", sans-serif;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #111;
+}
+
+.entry > .position p {
+    margin: 0;
+}
+
+.entry > .pilot-info-wrap {
+    margin: 0;
+    min-height: 64px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.15rem;
+    padding: 0.35rem 0.9rem 0.35rem 80px;
+}
+
+.entry > .pilot-info-wrap > #pilot_name {
+    margin: 0;
+    font-family: "Rajdhani", sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.entry > .pilot-info-wrap > .points-total,
+.entry > .pilot-info-wrap > .points-per-heat {
+    margin: 0;
+    font-family: "Rajdhani", sans-serif;
+    font-size: 0.92rem;
+    line-height: 1.2;
+    color: var(--apex-text-secondary);
+}
+
+.entry > .pilot-info-wrap > .points-total {
+    color: var(--apex-text-primary);
+    font-weight: 700;
+}
+
+@media (max-width: 1400px) {
+    .leaderboard {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

@@ -1,0 +1,16 @@
+{% extends 'layout-basic.html' %}
+{% block title %}{{ __('Stream') }}: {{ __('Lap Progress') }}{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('stream_overlays.static', filename='css/main/base.css') }}">
+<link rel="stylesheet" href="{{ url_for('stream_overlays.static', filename='css/drox/node.css') }}">
+<link rel="stylesheet" href="{{ url_for('stream_overlays.static', filename='css/drox/lap_progress.css') }}">
+<script type="text/javascript" charset="utf-8" src="{{ url_for('stream_overlays.static', filename='js/heat/drox/lap_progress.js') }}"></script>
+{% endblock %}
+
+{% block content %}
+<main class="page-lap-progress drox-theme">
+    <section class="lap-progress-shell">
+        <div id="lap_progress_rows" class="lap-progress-rows"></div>
+    </section>
+</main>
+{% endblock %}

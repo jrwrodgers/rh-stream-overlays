@@ -1,0 +1,100 @@
+/* DROX node style baseline cloned from Apex. */
+@import url("../apex/node.css");
+
+/* DROX overrides: move new-lap popup to top of screen and shrink it */
+.apex-theme #popup-container {
+  top: 24px;
+  left: 50%;
+  transform: translate(-50%, 0) scale(0);
+}
+
+.apex-theme #popup-container.show {
+  animation: droxPopupIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards,
+             droxPopupOut 0.3s ease-in 2.2s forwards;
+}
+
+@keyframes droxPopupIn {
+  0% {
+    transform: translate(-50%, -30px) scale(0.6);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(-50%, 0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes droxPopupOut {
+  0% {
+    transform: translate(-50%, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -20px) scale(0.85);
+    opacity: 0;
+  }
+}
+
+.apex-theme .popup-content {
+  padding: 10px 24px;
+  border-width: 2px;
+  border-radius: 12px;
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+}
+
+.apex-theme .popup-lap {
+  font-size: 0.85rem;
+  letter-spacing: 2px;
+  margin-bottom: 0;
+}
+
+.apex-theme .popup-lap .lap_number {
+  font-size: 1.1rem;
+  margin-left: 6px;
+}
+
+.apex-theme .popup-time {
+  font-size: 1.6rem;
+  letter-spacing: 1px;
+}
+
+@media (max-width: 1920px) {
+  .apex-theme .popup-time {
+    font-size: 1.5rem;
+  }
+}
+
+@media (max-width: 1280px) {
+  .apex-theme .popup-time {
+    font-size: 1.3rem;
+  }
+}
+
+/* Compact row styling when showing every lap (race stopped / finished).
+   Keeps the full list on-screen even for longer heats. */
+.apex-theme .laps-list.show-all-laps li {
+  grid-template-columns: 40px 1fr;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.apex-theme .laps-list.show-all-laps .lap-num-box {
+  width: 40px;
+  height: 36px;
+  font-size: 1rem;
+  border-radius: 7px;
+}
+
+.apex-theme .laps-list.show-all-laps .lap-time-box {
+  height: 36px;
+  padding: 0 14px;
+  font-size: 1.15rem;
+  border-radius: 7px;
+}
+
+/* Disable the slide-in animation when bulk-rendering all laps at race end */
+.apex-theme .laps-list.show-all-laps li.new-lap {
+  animation: none;
+}

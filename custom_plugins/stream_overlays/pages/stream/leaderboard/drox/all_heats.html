@@ -1,0 +1,34 @@
+{% extends "layout-basic.html" %}
+{% block title %}{{ __('Stream') }}: {{ __('Fastest Consecutive Laps') }}{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('stream_overlays.static', filename='css/main/base.css') }}">
+<link rel="stylesheet" href="{{ url_for('stream_overlays.static', filename='css/drox/heat.css') }}">
+<link rel="stylesheet" href="{{ url_for('stream_overlays.static', filename='css/drox/all_heats.css') }}">
+<script>
+    stream_class_id = '{{ class_id }}';
+</script>
+<script type="text/javascript" charset="utf-8" src="{{ url_for('stream_overlays.static', filename='js/heat/drox/all_heats.js') }}"></script>
+{% endblock %}
+
+{% block content %}
+<main class="page-streamheat theme-apex">
+    <div class="apex-canvas">
+        <header class="apex-header">
+            <div class="apex-header__primary">
+                <p class="lead-label">{{ __('Leaderboard') }}</p>
+                <h1 class="all-heats-title">{{ __('Fastest Consecutive Laps') }}</h1>
+            </div>
+            <div class="apex-header__meta">
+                <span class="meta-chip event-name">{{ getOption('eventName') }}</span>
+            </div>
+        </header>
+        <section class="apex-body">
+            <div class="apex-body__label">
+                <span>{{ __('Pilot consecutive results by round') }}</span>
+            </div>
+            <div id="all-heats-table-wrap" class="all-heats-table-wrap"></div>
+        </section>
+    </div>
+</main>
+{% endblock %}

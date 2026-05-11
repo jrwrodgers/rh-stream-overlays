@@ -1,0 +1,247 @@
+@import url("https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&display=swap");
+
+.page-last-heat-results {
+    align-items: center;
+}
+
+.last-heat-results-container {
+    gap: 1.25rem;
+}
+
+.results-header {
+    border-bottom: 2px solid var(--apex-accent);
+}
+
+.results-header #results-title {
+    font-size: clamp(1.3rem, 4.4vw, 3.6rem);
+}
+
+.round-type-description {
+    margin-top: -0.25rem;
+    margin-bottom: 0.25rem;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--apex-text-secondary);
+}
+
+.results-content .no-data {
+    background: rgba(0, 10, 25, 0.8);
+    border-left: 3px solid var(--apex-accent);
+    border-radius: 6px;
+    padding: 1rem 1.25rem;
+    font-size: 1.1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--apex-text-secondary);
+}
+
+.last-heat-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    background: rgba(0, 10, 25, 0.8);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.last-heat-table th,
+.last-heat-table td {
+    padding: 0.75rem 0.65rem;
+    border-bottom: 1px solid var(--apex-divider);
+    font-size: 1.05rem;
+    line-height: 1.35;
+    vertical-align: middle;
+    box-sizing: border-box;
+}
+
+.last-heat-table th {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.82rem;
+    font-weight: 700;
+    background: rgba(0, 217, 255, 0.15);
+    color: var(--apex-text-secondary);
+}
+
+.last-heat-table th.laps,
+.last-heat-table td.laps {
+    vertical-align: top;
+}
+
+/* Larger type: Pos, Pilot, HS, Fastest Consecutive (+ matching Lap Times header & cells) */
+.last-heat-table th.position,
+.last-heat-table th.callsign,
+.last-heat-table th.holeshot,
+.last-heat-table th.fastest-consecutive,
+.last-heat-table th.laps {
+    font-size: 1.22rem;
+    letter-spacing: 0.05em;
+}
+
+.last-heat-table td.position,
+.last-heat-table td.callsign,
+.last-heat-table td.holeshot,
+.last-heat-table td.fastest-consecutive,
+.last-heat-table td.laps {
+    font-size: 1.22rem;
+    line-height: 1.4;
+}
+
+.last-heat-table tr:last-child td {
+    border-bottom: none;
+}
+
+.last-heat-table tbody tr:nth-child(odd) {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.last-heat-table tbody tr:hover {
+    background: rgba(0, 217, 255, 0.08);
+}
+
+.last-heat-table th.position,
+.last-heat-table td.position {
+    text-align: center;
+    font-weight: 800;
+    font-family: "Orbitron", sans-serif;
+    color: var(--apex-accent);
+}
+
+.last-heat-table th.callsign,
+.last-heat-table td.callsign {
+    text-align: left;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--apex-text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.last-heat-table th.holeshot,
+.last-heat-table td.holeshot {
+    text-align: center;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1, "lnum" 1;
+    color: var(--apex-text-primary);
+}
+
+.last-heat-table th.fastest-consecutive,
+.last-heat-table td.fastest-consecutive {
+    text-align: center;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1, "lnum" 1;
+    color: var(--apex-text-primary);
+}
+
+.last-heat-table th.laps,
+.last-heat-table td.laps {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1, "lnum" 1;
+    word-break: break-word;
+    color: var(--apex-text-secondary);
+    text-align: center;
+}
+
+/* Fixed column widths (percent only) so header and body line up */
+.last-heat-table:not(.last-heat-table--consecutives) th.position,
+.last-heat-table:not(.last-heat-table--consecutives) td.position {
+    width: 6%;
+}
+
+.last-heat-table:not(.last-heat-table--consecutives) th.callsign,
+.last-heat-table:not(.last-heat-table--consecutives) td.callsign {
+    width: 26%;
+}
+
+.last-heat-table:not(.last-heat-table--consecutives) th.holeshot,
+.last-heat-table:not(.last-heat-table--consecutives) td.holeshot {
+    width: 12%;
+}
+
+.last-heat-table:not(.last-heat-table--consecutives) th.laps,
+.last-heat-table:not(.last-heat-table--consecutives) td.laps {
+    width: 56%;
+}
+
+.last-heat-table.last-heat-table--consecutives th.position,
+.last-heat-table.last-heat-table--consecutives td.position {
+    width: 5%;
+}
+
+.last-heat-table.last-heat-table--consecutives th.callsign,
+.last-heat-table.last-heat-table--consecutives td.callsign {
+    width: 18%;
+}
+
+.last-heat-table.last-heat-table--consecutives th.holeshot,
+.last-heat-table.last-heat-table--consecutives td.holeshot {
+    width: 9%;
+}
+
+.last-heat-table.last-heat-table--consecutives th.fastest-consecutive,
+.last-heat-table.last-heat-table--consecutives td.fastest-consecutive {
+    width: 16%;
+}
+
+.last-heat-table.last-heat-table--consecutives th.laps,
+.last-heat-table.last-heat-table--consecutives td.laps {
+    width: 52%;
+}
+
+.lap-times-stack {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: start;
+    justify-items: center;
+    gap: 0.25rem 0.6rem;
+    width: 100%;
+}
+
+.lap-time-item {
+    display: block;
+}
+
+.lap-time-item.consecutive-highlight {
+    color: var(--apex-text-primary);
+    background: rgba(0, 217, 255, 0.2);
+    border: 1px solid rgba(0, 217, 255, 0.35);
+    border-radius: 4px;
+    padding: 0.05rem 0.45rem;
+    font-weight: 800;
+}
+
+.last-heat-table .lap-time-item.consecutive-highlight strong {
+    font-weight: 800;
+}
+
+@media (max-width: 1280px) {
+    .last-heat-table th,
+    .last-heat-table td {
+        padding: 0.7rem 0.75rem;
+        font-size: 0.95rem;
+    }
+
+    .last-heat-table th {
+        font-size: 0.78rem;
+    }
+
+    .last-heat-table th.position,
+    .last-heat-table th.callsign,
+    .last-heat-table th.holeshot,
+    .last-heat-table th.fastest-consecutive,
+    .last-heat-table th.laps {
+        font-size: 0.9rem;
+    }
+
+    .last-heat-table td.position,
+    .last-heat-table td.callsign,
+    .last-heat-table td.holeshot,
+    .last-heat-table td.fastest-consecutive,
+    .last-heat-table td.laps {
+        font-size: 1.05rem;
+    }
+}

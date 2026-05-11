@@ -1,0 +1,64 @@
+.all-heats-table-wrap {
+    width: 100%;
+}
+
+.all-heats-title {
+    font-size: clamp(0.7rem, 1.2vw, 1.05rem);
+}
+
+.all-heats-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    background: rgba(0, 10, 25, 0.8);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.all-heats-table th,
+.all-heats-table td {
+    padding: 0.65rem 0.55rem;
+    border-bottom: 1px solid var(--apex-divider);
+    text-align: center;
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+.all-heats-table th {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.82rem;
+    color: var(--apex-text-secondary);
+    background: rgba(0, 217, 255, 0.15);
+}
+
+.all-heats-table th.pilot,
+.all-heats-table td.pilot {
+    width: 20%;
+    text-align: left;
+    color: var(--apex-text-primary);
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.all-heats-table th.best,
+.all-heats-table td.best {
+    width: 14%;
+    color: var(--apex-text-primary);
+    font-weight: 700;
+}
+
+.all-heats-table td.fastest-round {
+    color: #ff66cc;
+    font-weight: 900;
+    text-shadow: 0 0 10px rgba(255, 102, 204, 0.5);
+}
+
+.all-heats-table tbody tr:nth-child(odd) {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.all-heats-table .no-value {
+    color: var(--apex-text-muted);
+}

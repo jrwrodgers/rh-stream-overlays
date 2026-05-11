@@ -1,0 +1,149 @@
+@import url("https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@600;700;800;900&display=swap");
+@import url("../heat.css");
+
+.page-streamclass {
+    min-height: 100vh;
+}
+
+.leaderboard-canvas {
+    gap: 1.25rem;
+    position: relative;
+}
+
+.leaderboard-header {
+    border-bottom: 2px solid var(--apex-accent);
+}
+
+#header .left {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+#header .right {
+    margin-left: auto;
+    display: grid;
+    gap: 1rem;
+    color: var(--apex-text-secondary);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+#header .right .label {
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+#header h1 {
+    margin: 0;
+}
+
+.leaderboard {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.leaderboard > p {
+    background: rgba(0, 10, 25, 0.8);
+    border-left: 3px solid var(--apex-accent);
+    border-radius: 6px;
+    padding: 1rem 1.25rem;
+    font-size: 1.1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--apex-text-secondary);
+}
+
+.entry {
+    position: relative;
+    background: rgba(0, 10, 25, 0.8);
+    color: var(--apex-text-primary);
+    border-left: 3px solid var(--apex-accent);
+    border-radius: 6px;
+    min-height: 64px;
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.entry.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.entry.hide {
+    opacity: 0;
+    transform: translateY(14px);
+}
+
+.entry > .position {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px 0 0 6px;
+    font-family: "Orbitron", sans-serif;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #111;
+}
+
+.entry > .position p {
+    margin: 0;
+}
+
+.info {
+    min-height: 64px;
+    padding: 0 1rem 0 80px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.info .left {
+    flex: 1;
+}
+
+.info .left .pilot_name {
+    margin: 0;
+    font-family: "Rajdhani", sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.info .right {
+    display: grid;
+    gap: 1rem;
+    align-items: center;
+    justify-items: end;
+    color: var(--apex-text-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+.info .right p {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+#currentIndexIndicator {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    padding: 0.25rem 0.55rem;
+    background: rgba(0, 10, 25, 0.9);
+    border: 1px solid var(--apex-divider);
+    border-radius: 4px;
+    font-size: 0.9rem;
+    color: var(--apex-text-secondary);
+    font-variant-numeric: tabular-nums;
+}

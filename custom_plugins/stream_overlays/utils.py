@@ -73,6 +73,10 @@ def create_leaderboard_markdown(
         f"- <a href='{base_path}/leaderboard/0/class' target='_blank'>"
         f"{overlay_name} Overlay - Current Class</a>\n"
     )
+    leaderboard_markdown += (
+        f"- <a href='{base_path}/leaderboard/0/all_heats' target='_blank'>"
+        f"{overlay_name} Overlay - Current Class / All Heats</a>\n"
+    )
 
     # Create link for specific class
     for race_class in race_classes:
@@ -80,10 +84,20 @@ def create_leaderboard_markdown(
             f"- <a href='{base_path}/leaderboard/{race_class.id}/class'"
             f"target='_blank'>{overlay_name} Overlay - Class / {race_class.name}</a>\n"
         )
+        leaderboard_markdown += (
+            f"- <a href='{base_path}/leaderboard/{race_class.id}/all_heats'"
+            f"target='_blank'>{overlay_name} Overlay - All Heats / {race_class.name}</a>\n"
+        )
     return leaderboard_markdown
 
 
-def create_heat_markdown(overlay_name: str, base_path: str) -> str:
+def create_heat_markdown(
+    overlay_name: str,
+    base_path: str,
+    show_last_heat_results: bool = False,
+    show_all_heats: bool = False,
+    show_lap_progress: bool = False,
+) -> str:
     """Create markdown link for the upcoming heat overlay.
 
     Args:
@@ -96,9 +110,24 @@ def create_heat_markdown(overlay_name: str, base_path: str) -> str:
         str: Markdown block containing the heat overlay link.
 
     """
-    heat_markdown: str = "## Heat / Upcoming\n"
+    heat_markdown: str = "## Heat\n"
     heat_markdown += (
         f"- <a href='{base_path}/heat/upcoming' target='_blank'>"
         f"{overlay_name} Overlay - Upcoming Heat</a>\n"
     )
+    if show_last_heat_results:
+        heat_markdown += (
+            f"- <a href='{base_path}/heat/last_heat_results' target='_blank'>"
+            f"{overlay_name} Overlay - Last Heat Results</a>\n"
+        )
+    if show_all_heats:
+        heat_markdown += (
+            f"- <a href='{base_path}/heat/all_heats' target='_blank'>"
+            f"{overlay_name} Overlay - All Heats</a>\n"
+        )
+    if show_lap_progress:
+        heat_markdown += (
+            f"- <a href='{base_path}/heat/lap_progress' target='_blank'>"
+            f"{overlay_name} Overlay - Lap Progress</a>\n"
+        )
     return heat_markdown

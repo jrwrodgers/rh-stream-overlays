@@ -1,0 +1,29 @@
+{% extends "layout-basic.html" %}
+{% block title %}{{ __('Stream') }}: {{ __('Last Heat Results') }}{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('stream_overlays.static', filename='css/main/base.css') }}">
+<link rel="stylesheet" href="{{ url_for('stream_overlays.static', filename='css/drox/heat.css') }}">
+<link rel="stylesheet" href="{{ url_for('stream_overlays.static', filename='css/drox/heat_last_results.css') }}">
+<script type="text/javascript" charset="utf-8" src="{{ url_for('stream_overlays.static', filename='js/heat/drox/last_heat_results.js') }}"></script>
+{% endblock %}
+
+{% block content %}
+<main class="page-streamheat theme-apex page-last-heat-results">
+    <div class="apex-canvas last-heat-results-container">
+        <header class="apex-header results-header">
+            <div class="apex-header__primary">
+                <p class="lead-label">{{ __('Results') }}</p>
+                <h1 id="results-title">{{ __('Last Heat Results') }}</h1>
+            </div>
+        </header>
+        <div id="round-type-description" class="round-type-description"></div>
+        <section class="apex-body">
+            <div class="apex-body__label">
+                <span>{{ __('Finishing order and lap times') }}</span>
+            </div>
+            <div id="results-content" class="results-content"></div>
+        </section>
+    </div>
+</main>
+{% endblock %}

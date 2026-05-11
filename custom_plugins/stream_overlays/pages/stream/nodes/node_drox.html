@@ -1,0 +1,49 @@
+{% extends 'layout-basic.html' %}{% block title %}{{ __('Stream') }}: {{ __('Seat') }} {{ node_id + 1 }}{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('stream_overlays.static', filename='css/main/base.css') }}">
+<link rel="stylesheet" href="{{ url_for('stream_overlays.static', filename='css/drox/node.css') }}">
+<script>
+    streamnode = '{{ node_id }}'
+    document.documentElement.classList.add('apex-theme-page');
+</script>
+<script type="text/javascript" charset="utf-8" src="{{ url_for('stream_overlays.static', filename='js/overlay_node_shared.js') }}"></script>
+<script type="text/javascript" charset="utf-8" src="{{ url_for('stream_overlays.static', filename='js/overlay_node_drox.js') }}"></script>
+{% endblock %}
+
+{% block content %}
+<main class="page-streamnode apex-theme">
+    <div id="popup-container">
+        <div class="popup-content">
+            <div class="popup-lap">LAP <span class="lap_number">0</span></div>
+            <div class="popup-time" id="last_laptime"></div>
+        </div>
+    </div>
+
+    <div class="position-badge">
+        <span class="position-number" id="pilot_position"></span>
+        <sup class="position-ordinal" id="pos_ordinal"></sup>
+    </div>
+
+    <div class="apex-overlay-container">
+        <div class="info-card">
+            <div class="pilot-header">
+                <div class="pilot-callsign" id="pilot_callsign"></div>
+                <div class="pilot-laps">
+                    <span class="lap-label">LAP</span>
+                    <span class="lap_number">0</span>
+                </div>
+            </div>
+
+            <div class="time-display">
+                <div class="total-time" id="total_time">0:00.000</div>
+            </div>
+
+            <div class="laps-section">
+                <ul class="laps-list" id="pilot_lap-times"></ul>
+            </div>
+        </div>
+
+        <div class="accent-bar"></div>
+    </div>
+</main>
+{% endblock %}

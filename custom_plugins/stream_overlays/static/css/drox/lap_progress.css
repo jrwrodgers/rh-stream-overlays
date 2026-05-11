@@ -1,0 +1,144 @@
+/* DROX lap progress track overlay using node theme tokens. */
+.drox-theme {
+  --track-bg: rgba(10, 16, 31, 0.72);
+  --track-line: rgba(255, 255, 255, 0.16);
+  --track-mark: rgba(255, 255, 255, 0.5);
+  --track-finish: rgba(255, 255, 255, 0.9);
+  --dot-size: clamp(16px, 1.15vw, 26px);
+  --label-width: clamp(140px, 13vw, 250px);
+  --pilot-count: 4;
+}
+
+.page-lap-progress {
+  margin: 0;
+  width: 100vw;
+  height: 100vh;
+  display: grid;
+  place-items: center;
+}
+
+.lap-progress-shell {
+  width: min(96vw, 2200px);
+  min-height: clamp(150px, calc(92px + var(--pilot-count) * 42px), 42vh);
+  background: linear-gradient(110deg, rgba(9, 14, 26, 0.92), rgba(9, 14, 26, 0.74));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  box-shadow: 0 18px 55px rgba(0, 0, 0, 0.45);
+  padding: clamp(10px, 0.9vw, 18px) clamp(18px, 1.9vw, 42px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 0.95vw, 20px);
+  overflow: hidden;
+}
+
+.lap-progress-rows {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 0.5vw, 13px);
+  flex: 1;
+  justify-content: center;
+}
+
+.pilot-progress-row {
+  display: grid;
+  grid-template-columns: var(--label-width) 1fr clamp(52px, 4.2vw, 88px);
+  align-items: center;
+  gap: clamp(10px, 0.85vw, 20px);
+}
+
+.pilot-progress-label {
+  font-size: clamp(13px, 0.92vw, 20px);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pilot-progress-track {
+  position: relative;
+  height: clamp(20px, 1.2vw, 30px);
+  background: var(--track-bg);
+  border-radius: 999px;
+  border: 1px solid var(--track-line);
+  overflow: visible;
+}
+
+.pilot-progress-markers {
+  position: absolute;
+  left: clamp(10px, 0.65vw, 16px);
+  right: clamp(10px, 0.65vw, 16px);
+  top: -1.05em;
+  pointer-events: none;
+}
+
+.pilot-progress-line {
+  position: absolute;
+  left: clamp(10px, 0.65vw, 16px);
+  right: clamp(10px, 0.65vw, 16px);
+  top: 50%;
+  height: 2px;
+  transform: translateY(-50%);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.78));
+}
+
+.pilot-progress-marker {
+  position: absolute;
+  top: 50%;
+  width: 2px;
+  height: 12px;
+  transform: translate(-1px, -50%);
+  background: var(--track-mark);
+  border-radius: 999px;
+}
+
+.pilot-progress-marker-label {
+  position: absolute;
+  top: 0;
+  transform: translate(-50%, 0);
+  font-size: clamp(10px, 0.7vw, 14px);
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.72);
+  font-weight: 700;
+}
+
+.pilot-progress-row .pilot-progress-marker-label {
+  display: none;
+}
+
+.pilot-progress-row.top-label-row .pilot-progress-marker-label {
+  display: block;
+}
+
+.pilot-progress-finish {
+  font-size: clamp(12px, 0.85vw, 18px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.84);
+  text-align: right;
+}
+
+.pilot-progress-marker.finish {
+  width: 10px;
+  height: 10px;
+  transform: translate(-5px, -50%);
+  background: conic-gradient(var(--track-finish) 0 90deg, transparent 90deg 180deg, var(--track-finish) 180deg 270deg, transparent 270deg 360deg);
+  outline: 1px solid rgba(255, 255, 255, 0.82);
+}
+
+.pilot-progress-dot {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: var(--dot-size);
+  height: var(--dot-size);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--pilot_color, #fff);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.46), 0 0 22px rgba(255, 255, 255, 0.45);
+}
+
+.pilot-progress-row.finished .pilot-progress-dot {
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.46), 0 0 20px rgba(127, 255, 127, 0.5);
+}

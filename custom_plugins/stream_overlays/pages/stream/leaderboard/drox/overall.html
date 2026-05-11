@@ -1,0 +1,27 @@
+{% extends "layout-basic.html" %} {% block title %}{{ __('Stream Leaderboard') }}: {{ __('Class') }}: {{ class_id or __('Current') }}{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('stream_overlays.static', filename='css/main/base.css') }}">
+<link rel="stylesheet" href="{{ url_for('stream_overlays.static', filename='css/drox/leaderboard/overall.css') }}">
+<script type="text/javascript" charset="utf-8" src="{{ url_for('stream_overlays.static', filename='js/leaderboard/drox/overall.js') }}"></script>
+<script>
+    stream_class_id = '{{ class_id }}';
+</script>
+{% endblock %}
+
+{% block content %}
+<main class="page-streamheat theme-apex page-streamclass">
+    <div class="apex-canvas leaderboard-canvas">
+        <div id="header" class="apex-header leaderboard-header">
+            <div class="left apex-header__primary">
+                <p class="lead-label">{{ __('Leaderboard') }}</p>
+                <h1>{{ __('Loading...') }}</h1>
+            </div>
+        </div>
+
+        <section class="apex-body leaderboard-body">
+            <div class="leaderboard" id="leaderboard"></div>
+        </section>
+    </div>
+</main>
+{% endblock %}

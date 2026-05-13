@@ -5,7 +5,7 @@
   --track-mark: rgba(255, 255, 255, 0.5);
   --track-finish: rgba(255, 255, 255, 0.9);
   --dot-size: clamp(16px, 1.15vw, 26px);
-  --label-width: clamp(140px, 13vw, 250px);
+  --label-width: clamp(160px, 15vw, 290px);
   --pilot-count: 4;
 }
 
@@ -19,22 +19,22 @@
 
 .lap-progress-shell {
   width: min(96vw, 2200px);
-  min-height: clamp(150px, calc(92px + var(--pilot-count) * 42px), 42vh);
+  min-height: clamp(140px, calc(86px + var(--pilot-count) * 42px), 42vh);
   background: linear-gradient(110deg, rgba(9, 14, 26, 0.92), rgba(9, 14, 26, 0.74));
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 14px;
   box-shadow: 0 18px 55px rgba(0, 0, 0, 0.45);
-  padding: clamp(10px, 0.9vw, 18px) clamp(18px, 1.9vw, 42px);
+  padding: clamp(4px, 0.35vw, 8px) clamp(18px, 1.9vw, 42px);
   display: flex;
   flex-direction: column;
-  gap: clamp(10px, 0.95vw, 20px);
+  gap: clamp(6px, 0.55vw, 12px);
   overflow: hidden;
 }
 
 .lap-progress-rows {
   display: flex;
   flex-direction: column;
-  gap: clamp(6px, 0.5vw, 13px);
+  gap: clamp(4px, 0.4vw, 10px);
   flex: 1;
   justify-content: center;
 }
@@ -47,7 +47,7 @@
 }
 
 .pilot-progress-label {
-  font-size: clamp(13px, 0.92vw, 20px);
+  font-size: clamp(17px, 1.15vw, 28px);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;

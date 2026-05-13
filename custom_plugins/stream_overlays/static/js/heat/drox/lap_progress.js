@@ -163,20 +163,25 @@ var data_dependencies = [
     return HOLSESHOT_DISTANCE + lapNumber;
   }
 
-  function estimateLapMs(laps, previousEstimate) {
-    var estimated = previousEstimate || DEFAULT_LAP_MS;
+  /** Lap duration (ms) used for forward extrapolation: last completed timing lap only. */
+  function extrapolationLapMsFromLaps(laps, previousMs) {
     if (!laps || !laps.length) {
-      return estimated;
+      return previousMs || DEFAULT_LAP_MS;
     }
-    for (var i = 0; i < laps.length; i++) {
+    for (var i = laps.length - 1; i >= 0; i--) {
       var lap = laps[i];
       var lapNumber = parseInt(lap.lap_number, 10);
       var lapRaw = parseFloat(lap.lap_raw);
-      if (!isNaN(lapRaw) && lapRaw > 0 && !isNaN(lapNumber) && lapNumber > 0) {
-        estimated = estimated * 0.72 + lapRaw * 0.28;
+      if (
+        !isNaN(lapNumber) &&
+        lapNumber > 0 &&
+        !isNaN(lapRaw) &&
+        lapRaw > 0
+      ) {
+        return lapRaw;
       }
     }
-    return estimated;
+    return previousMs || DEFAULT_LAP_MS;
   }
 
   function advancePilotUnits(pilot, nowMs) {
@@ -273,8 +278,12 @@ var data_dependencies = [
       var laps = nodeIndex && nodeIndex.laps ? nodeIndex.laps : [];
       var lapCount = laps.length;
       var measured = measureCompletedUnits(laps);
-      pilot.estimatedLapMs = estimateLapMs(laps, pilot.estimatedLapMs);
-      pilot.baseVelocity = 1 / Math.max(2000, pilot.estimatedLapMs);
+      pilot.estimatedLapMs = extrapolationLapMsFromLaps(
+        laps,
+        pilot.estimatedLapMs
+      );
+      pilot.baseVelocity =
+        1 / Math.max(800, pilot.estimatedLapMs);
       advancePilotUnits(pilot, now);
 
       // Reset interpolation clock at race start so dots begin from the left

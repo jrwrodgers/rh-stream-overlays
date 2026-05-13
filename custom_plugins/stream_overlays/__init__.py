@@ -398,6 +398,76 @@ class StreamOverlays:
                     panel_id, f"{overlay_name}-Heat", heat_markdown
                 )
 
+    def register_settings_endpoint_links(self, _args: dict) -> None:
+        """Register a Settings panel with links to DROX overlay HTTP routes."""
+        panel_id = "stream_overlays_settings"
+        self._rhapi.ui.register_panel(
+            panel_id,
+            "Stream overlay URLs",
+            "settings",
+            open=False,
+        )
+        num_nodes: int = len(self._rhapi.interface.seats)
+        race_classes: list = self._rhapi.db.raceclasses
+        features: dict = self._overlays.get("DROX", {})
+        base = "/stream/overlay/drox"
+        lines: list[str] = [
+            "DROX theme — use these paths in OBS (Browser Source) or a browser. "
+            "Class id `0` matches the leaderboard helpers used elsewhere in this plugin.\n",
+            "## DROX\n",
+        ]
+        if features.get("topbar"):
+            lines.append(f"- [Topbar]({base}/topbar)\n")
+        if features.get("node"):
+            lines.append("### Nodes\n")
+            for i in range(num_nodes):
+                lines.append(f"- [Node {i + 1}]({base}/node/{i + 1})\n")
+        if features.get("heat"):
+            lines.append("### Heat\n")
+            lines.append(f"- [Upcoming heat]({base}/heat/upcoming)\n")
+            if features.get("last_heat_results"):
+                lines.append(
+                    f"- [Last heat results]({base}/heat/last_heat_results)\n"
+                )
+            if features.get("lap_progress"):
+                lines.append(f"- [Lap progress]({base}/heat/lap_progress)\n")
+        if features.get("leaderboard"):
+            lines.append("### Leaderboard\n")
+            lines.append(f"- [Overall (class 0)]({base}/leaderboard/0/overall)\n")
+            lines.append(f"- [Class table (class 0)]({base}/leaderboard/0/class)\n")
+            if features.get("all_heats"):
+                lines.append(
+                    f"- [All heats page (class 0)]({base}/leaderboard/0/all_heats)\n"
+                )
+                lines.append(
+                    f"- [All heats JSON (class 0)]({base}/leaderboard/0/all_heats/data)\n"
+                )
+                lines.append(
+                    f"- [All heats page alias]({base}/leaderboards/0/all_heats) "
+                    "(same as `leaderboard/.../all_heats`)\n"
+                )
+                lines.append(
+                    f"- [All heats JSON alias]({base}/leaderboards/0/all_heats/data)\n"
+                )
+            for race_class in race_classes:
+                cid = race_class.id
+                cname = getattr(race_class, "name", "") or f"class {cid}"
+                lines.append(
+                    f"- [Class leaderboard — {cname}]({base}/leaderboard/{cid}/class)\n"
+                )
+                if features.get("all_heats"):
+                    lines.append(
+                        f"- [All heats — {cname}]({base}/leaderboard/{cid}/all_heats)\n"
+                    )
+                    lines.append(
+                        f"- [All heats JSON — {cname}]({base}/leaderboard/{cid}/all_heats/data)\n"
+                    )
+        self._rhapi.ui.register_markdown(
+            panel_id,
+            "DROX endpoint links",
+            "".join(lines),
+        )
+
 
 def initialize(rhapi: object) -> None:
     """Initialize the plugin.
@@ -409,8 +479,11 @@ def initialize(rhapi: object) -> None:
     """
     stream_overlays = StreamOverlays(rhapi)
 
-    # Hook into the startup event to create the panels
-    rhapi.events.on(Evt.STARTUP, stream_overlays.create_panels)
+    def _on_startup(_args: dict) -> None:
+        stream_overlays.create_panels(_args)
+        stream_overlays.register_settings_endpoint_links(_args)
+
+    rhapi.events.on(Evt.STARTUP, _on_startup)
 
     bp = Blueprint(
         "stream_overlays",

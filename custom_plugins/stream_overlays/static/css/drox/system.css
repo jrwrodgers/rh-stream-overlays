@@ -1,0 +1,245 @@
+/*
+ * DROx design system for full-page overlays (canvas pages).
+ * Imported after the Apex base so every page shares one canvas, header,
+ * type scale, row and table style. Page stylesheets only add layout.
+ *
+ * Sizes are in rem and the root font size follows the canvas width
+ * (20px at 1920 wide, 13.3px floor at 1280), so a 1080p and a 720p
+ * browser source look identical, just scaled.
+ */
+
+html {
+  font-size: clamp(13px, 1.0417vw, 26px);
+}
+
+:root {
+  /* Type scale (px at 1920×1080). */
+  --drox-fs-lead: 0.95rem;    /* 19px  lead label above the title */
+  --drox-fs-title: 2.6rem;    /* 52px  page title */
+  --drox-fs-meta: 1.1rem;     /* 22px  meta chips, round-type line */
+  --drox-fs-section: 1rem;    /* 20px  section labels, table headers */
+  --drox-fs-body: 1.3rem;     /* 26px  values in rows and tables */
+  --drox-fs-name: 1.45rem;    /* 29px  callsigns */
+  --drox-fs-pos: 1.45rem;     /* 29px  position numbers */
+  --drox-fs-small: 1rem;      /* 20px  secondary values, page indicator */
+
+  /* Spacing and shapes. */
+  --drox-row-h: 3.4rem;       /* 68px */
+  --drox-pos-w: 3.6rem;       /* 72px */
+  --drox-row-gap: 0.55rem;
+  --drox-cell-pad: 0.7rem 0.8rem;
+  --drox-radius: 6px;
+}
+
+/* --- Base primitives (sizes are set further down) ------------------- */
+.drox-row {
+  background: var(--drox-row-bg);
+  border-left: 3px solid var(--apex-accent);
+  border-radius: 6px;
+}
+
+.drox-empty {
+  background: var(--drox-row-bg);
+  border-left: 3px solid var(--apex-accent);
+  border-radius: 6px;
+  padding: 1rem 1.25rem;
+  margin: 0;
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--apex-text-secondary);
+}
+
+.drox-section-label {
+  margin: 0;
+  font-family: "Rajdhani", sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+  color: var(--apex-text-secondary);
+}
+
+.drox-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  background: var(--drox-row-bg);
+  border-radius: 6px;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+.drox-table th {
+  background: var(--drox-header-cell-bg);
+  color: var(--apex-text-secondary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-align: left;
+}
+
+.drox-table tbody tr {
+  border-bottom: 1px solid var(--apex-divider);
+}
+
+.drox-table tbody tr:nth-child(odd) {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.drox-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.drox-pos {
+  font-family: "Orbitron", sans-serif;
+  font-weight: 800;
+  color: var(--apex-accent);
+}
+
+.drox-muted {
+  color: var(--apex-text-muted);
+}
+
+/* --- Page and canvas --------------------------------------------------- */
+
+.page-streamheat.theme-drox {
+  padding: 1.5rem;
+  box-sizing: border-box;
+}
+
+.theme-drox .apex-canvas {
+  width: 92vw;
+  max-width: none;
+  box-sizing: border-box;
+  padding: 1.8rem 2.2rem 2rem;
+  gap: 1.3rem;
+  border-radius: 8px;
+  background: var(--apex-bg);
+  border: 1px solid var(--apex-border);
+  box-shadow: var(--apex-card-shadow);
+}
+
+/* --- Header ------------------------------------------------------------ */
+
+.theme-drox .apex-header {
+  gap: 0.45rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--apex-accent);
+}
+
+.theme-drox .apex-header .lead-label {
+  font-family: "Rajdhani", sans-serif;
+  font-size: var(--drox-fs-lead);
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--apex-accent);
+}
+
+.theme-drox .apex-header h1 {
+  font-family: "Orbitron", sans-serif;
+  font-size: var(--drox-fs-title);
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  line-height: 1.05;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.theme-drox .apex-header__meta {
+  font-size: var(--drox-fs-meta);
+  gap: 0.9rem;
+}
+
+.theme-drox .meta-chip {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.theme-drox .apex-body {
+  gap: 1rem;
+}
+
+/* --- Labels and empty state ------------------------------------------- */
+
+.theme-drox .drox-section-label,
+.theme-drox .round-type {
+  margin: 0;
+  font-size: var(--drox-fs-section);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--apex-text-secondary);
+}
+
+.theme-drox .drox-empty {
+  padding: 1.1rem 1.4rem;
+  font-size: var(--drox-fs-body);
+  font-weight: 700;
+}
+
+/* --- Rows (leaderboards) ---------------------------------------------- */
+
+.theme-drox .drox-row,
+.theme-drox .entry {
+  background: var(--drox-row-bg);
+  border-left: 3px solid var(--apex-accent);
+  border-radius: var(--drox-radius);
+}
+
+/* --- Tables (results, all heats) -------------------------------------- */
+
+.theme-drox .drox-table th,
+.theme-drox .drox-table td {
+  padding: var(--drox-cell-pad);
+  line-height: 1.3;
+  vertical-align: middle;
+  box-sizing: border-box;
+}
+
+.theme-drox .drox-table th {
+  font-size: var(--drox-fs-section);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--apex-text-secondary);
+  background: var(--drox-header-cell-bg);
+}
+
+.theme-drox .drox-table td {
+  font-size: var(--drox-fs-body);
+  font-weight: 700;
+  color: var(--apex-text-primary);
+}
+
+.theme-drox .drox-table td.drox-pos {
+  font-family: "Orbitron", sans-serif;
+  font-size: var(--drox-fs-pos);
+  font-weight: 800;
+  color: var(--apex-accent);
+  text-align: center;
+}
+
+.theme-drox .drox-table .col-pilot {
+  text-align: left;
+  font-size: var(--drox-fs-name);
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.theme-drox .drox-table th.col-pilot {
+  font-size: var(--drox-fs-section);
+}
+
+.theme-drox .drox-muted,
+.theme-drox .drox-table td.drox-muted {
+  color: var(--apex-text-muted);
+  font-weight: 600;
+}

@@ -1,14 +1,15 @@
-/* DROx lap progress (§5.8). */
+/* DROx lap progress (§5.8): a strip on the shared DROx canvas surface. */
 @import url("./tokens.css");
+@import url("./system.css");
 
 :root {
   --lp-track-bg: rgba(10, 16, 31, 0.72);
   --lp-track-line: rgba(255, 255, 255, 0.16);
   --lp-mark: rgba(255, 255, 255, 0.5);
   --lp-finish: rgba(255, 255, 255, 0.9);
-  --lp-dot-size: clamp(16px, 1.15vw, 26px);
-  --lp-label-width: clamp(160px, 15vw, 290px);
-  --lp-inset: clamp(10px, 0.65vw, 16px);
+  --lp-track-h: 1.4rem;
+  --lp-dot-size: 1.3rem;
+  --lp-inset: 0.8rem;
 }
 
 .page-lap-progress {
@@ -22,37 +23,47 @@
   color: var(--apex-text-primary);
 }
 
+/* Same backdrop glow as the other DROx pages. */
+.page-lap-progress::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at 12% 10%, rgba(0, 217, 255, 0.15), transparent 50%),
+    radial-gradient(circle at 88% 90%, rgba(50, 120, 255, 0.12), transparent 50%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Same surface as the DROx canvas. */
 .lp-shell {
   box-sizing: border-box;
-  width: min(96vw, 2200px);
-  min-height: clamp(140px, calc(86px + var(--pilot-count, 4) * 42px), 42vh);
-  background: linear-gradient(110deg, rgba(9, 14, 26, 0.92), rgba(9, 14, 26, 0.74));
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 14px;
-  box-shadow: 0 18px 55px rgba(0, 0, 0, 0.45);
-  padding: clamp(18px, 1.4vw, 30px) clamp(18px, 1.9vw, 42px) clamp(8px, 0.7vw, 16px);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+  width: 92vw;
+  padding: 2.2rem 2.2rem 1.4rem;
+  background: var(--apex-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--apex-border);
+  border-radius: 8px;
+  box-shadow: var(--apex-card-shadow);
 }
 
 .lp-rows {
   display: flex;
   flex-direction: column;
-  gap: clamp(4px, 0.4vw, 10px);
+  gap: 0.7rem;
 }
 
 .lp-row {
   display: grid;
-  grid-template-columns: var(--lp-label-width) 1fr clamp(52px, 4.2vw, 88px);
+  grid-template-columns: 14rem 1fr 4rem;
   align-items: center;
-  gap: clamp(10px, 0.85vw, 20px);
+  gap: 1.2rem;
 }
 
 .lp-label {
-  font-size: clamp(17px, 1.15vw, 28px);
+  font-size: var(--drox-fs-name);
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--pilot_color, #fff);
   white-space: nowrap;
@@ -62,7 +73,7 @@
 
 .lp-track {
   position: relative;
-  height: clamp(20px, 1.2vw, 30px);
+  height: var(--lp-track-h);
   background: var(--lp-track-bg);
   border: 1px solid var(--lp-track-line);
   border-radius: 999px;
@@ -97,7 +108,7 @@
   position: absolute;
   top: 50%;
   width: 2px;
-  height: 12px;
+  height: 0.7rem;
   transform: translate(-1px, -50%);
   background: var(--lp-mark);
   border-radius: 999px;
@@ -105,10 +116,10 @@
 
 /* Finish: chequered square. */
 .lp-marker.finish {
-  width: 10px;
-  height: 10px;
+  width: 0.6rem;
+  height: 0.6rem;
   border-radius: 0;
-  transform: translate(-5px, -50%);
+  transform: translate(-50%, -50%);
   background: conic-gradient(
     var(--lp-finish) 0 90deg,
     transparent 90deg 180deg,
@@ -120,12 +131,12 @@
 
 .lp-marker-label {
   position: absolute;
-  bottom: calc(100% + 4px);
+  bottom: calc(100% + 0.3rem);
   transform: translateX(-50%);
-  font-size: clamp(10px, 0.7vw, 14px);
+  font-size: var(--drox-fs-small);
   font-weight: 700;
-  letter-spacing: 0.04em;
-  color: rgba(255, 255, 255, 0.72);
+  letter-spacing: 0.06em;
+  color: var(--apex-text-secondary);
 }
 
 /* The mover spans the rail; translateX(n%) moves the dot n% along it. */
@@ -153,10 +164,10 @@
 }
 
 .lp-position {
-  font-size: clamp(12px, 0.85vw, 18px);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: rgba(255, 255, 255, 0.84);
+  font-family: "Orbitron", sans-serif;
+  font-size: var(--drox-fs-body);
+  font-weight: 800;
+  color: var(--apex-accent);
   text-align: right;
   font-variant-numeric: tabular-nums;
 }

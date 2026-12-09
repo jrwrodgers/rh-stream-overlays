@@ -1,48 +1,20 @@
-/* DROx consecutives by round (§5.7). */
+/* DROx consecutives by round (§5.7): layout only; sizes come from system.css. */
 @import url("./tokens.css");
 @import url("../apex/heat.css");
-
-.page-all-heats .apex-canvas {
-  gap: 1.25rem;
-}
-
-/* Deliberately small title (Q9). */
-.page-all-heats .apex-header h1 {
-  font-size: clamp(0.7rem, 1.2vw, 1.05rem);
-}
+@import url("./system.css");
 
 .all-heats-table th,
 .all-heats-table td {
-  padding: 0.65rem 0.55rem;
   text-align: center;
-  font-size: 0.95rem;
-  overflow-wrap: normal;
 }
 
-.all-heats-table th {
-  font-size: 0.82rem;
-}
-
-.all-heats-table .col-pilot {
+.all-heats-table th.col-pilot,
+.all-heats-table td.col-pilot {
   text-align: left;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.all-heats-table td.col-pilot,
-.all-heats-table td.col-best {
-  color: var(--apex-text-primary);
-  font-weight: 700;
-  text-transform: uppercase;
 }
 
 .all-heats-table td.col-round {
-  color: var(--apex-text-primary);
-}
-
-.all-heats-table td.col-round.drox-muted {
-  color: var(--apex-text-muted);
+  font-size: 1.1rem;
 }
 
 /* Each pilot's best round. */

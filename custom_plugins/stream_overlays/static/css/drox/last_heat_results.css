@@ -1,103 +1,39 @@
-/* DROx last heat results (§5.6). */
+/* DROx last heat results (§5.6): layout only; sizes come from system.css. */
 @import url("./tokens.css");
 @import url("../apex/heat.css");
+@import url("./system.css");
 
-.page-last-heat-results .apex-canvas {
-  gap: 1.25rem;
-}
-
-.page-last-heat-results .apex-header h1 {
-  font-size: clamp(1.1rem, 2.8vw, 2.2rem);
-}
-
-.round-type {
-  margin: -0.25rem 0 0.25rem;
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--apex-text-secondary);
-}
-
-.results-table th,
-.results-table td {
-  padding: 0.75rem 0.65rem;
-  font-size: 1.22rem;
-  line-height: 1.4;
-  vertical-align: middle;
-  box-sizing: border-box;
-}
-
-.results-table th {
-  font-size: 1.22rem;
-  letter-spacing: 0.05em;
-}
-
-.results-table .col-pos {
-  text-align: center;
-}
-
-.results-table th.col-pos {
-  font-family: inherit;
-}
-
-.results-table td.col-pilot {
-  font-weight: 700;
-  text-transform: uppercase;
-  color: var(--apex-text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.results-table .col-time {
-  text-align: center;
-  font-weight: 700;
-  color: var(--apex-text-primary);
-}
-
-.results-table th.col-time {
-  color: var(--apex-text-secondary);
-}
-
+.results-table .col-pos,
+.results-table .col-time,
 .results-table .col-laps {
   text-align: center;
+}
+
+.results-table td.col-laps {
   vertical-align: top;
+  font-weight: 600;
   color: var(--apex-text-secondary);
 }
 
 .lap-times {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  align-items: start;
   justify-items: center;
-  gap: 0.25rem 0.6rem;
-  width: 100%;
+  gap: 0.3rem 0.6rem;
+  font-size: var(--drox-fs-small);
 }
 
 .lap-item {
-  display: block;
   white-space: nowrap;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid transparent;
+  border-radius: 4px;
 }
 
 /* Laps in the best consecutive window. */
 .lap-item.in-window {
   color: var(--apex-text-primary);
   background: var(--drox-highlight-bg);
-  border: 1px solid var(--drox-highlight-border);
-  border-radius: 4px;
-  padding: 0.05rem 0.45rem;
+  border-color: var(--drox-highlight-border);
   font-weight: 800;
-}
-
-@media (max-width: 1280px) {
-  .results-table th,
-  .results-table td {
-    padding: 0.7rem 0.75rem;
-    font-size: 1.05rem;
-  }
-
-  .results-table th {
-    font-size: 0.9rem;
-  }
 }

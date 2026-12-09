@@ -150,7 +150,7 @@ export function LapProgressOverlay({ runtime }: { runtime: OverlayRuntimeConfig 
   return (
     <>
       <ConnectionWarning connection={connection} />
-      <main class="page-lap-progress">
+      <main class="page-lap-progress theme-drox">
         <div class="lp-shell" style={{ "--pilot-count": String(Math.max(seats.length, 1)) }}>
           {seats.length === 0 ? (
             <p class="drox-empty">No pilots in the current heat.</p>

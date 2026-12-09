@@ -1,3 +1,52 @@
-/* DROx upcoming heat: identical to Apex (§5.3). */
+/* DROx upcoming heat (§5.3): Apex layout on the shared DROx system. */
 @import url("./tokens.css");
 @import url("../apex/heat.css");
+@import url("./system.css");
+
+.theme-drox .heat-grid.apex-grid {
+  gap: 1rem;
+}
+
+.theme-drox .slot-card {
+  padding: 1.1rem 1.3rem;
+  gap: 0.8rem;
+  background: var(--drox-row-bg);
+}
+
+.theme-drox .seat-chip {
+  font-family: "Rajdhani", sans-serif;
+  font-size: var(--drox-fs-section);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  padding: 0.3rem 0.8rem;
+}
+
+.theme-drox .card-body .callsign {
+  font-family: "Rajdhani", sans-serif;
+  font-size: var(--drox-fs-name);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.theme-drox .card-body .pilot-name,
+.theme-drox .card-body .slot-note {
+  font-size: var(--drox-fs-small);
+}
+
+.theme-drox .channel-block {
+  padding-top: 0.7rem;
+  font-family: "Rajdhani", sans-serif;
+  font-size: var(--drox-fs-body);
+  color: var(--apex-text-primary);
+  letter-spacing: 0.06em;
+}
+
+.theme-drox .channel-block .ch::before,
+.theme-drox .channel-block .fr::before {
+  font-size: var(--drox-fs-small);
+}
+
+.theme-drox .heat-footnote,
+.theme-drox .heat-empty {
+  font-size: var(--drox-fs-body);
+}

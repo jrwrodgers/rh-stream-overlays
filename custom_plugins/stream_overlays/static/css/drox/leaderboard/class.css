@@ -1,42 +1,50 @@
 /* DROx class leaderboard (§5.4). */
 @import url("./common.css");
 
-#header .left {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
+/* Header: title on the left, column labels aligned with the row stats. */
+.leaderboard-header {
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 1.5rem;
 }
 
-#header .right {
-  margin-left: auto;
+#header .left {
+  flex: 1;
+  min-width: 0;
+}
+
+#header .right,
+.info .right {
   display: grid;
   gap: 1rem;
-  min-width: min(40vw, 520px);
-  color: var(--apex-text-secondary);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  width: min(32rem, 50%);
+  flex: 0 0 auto;
   justify-items: end;
+  padding-right: 1.2rem;
+  box-sizing: border-box;
 }
 
 #header .right .label {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: var(--drox-fs-section);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--apex-text-secondary);
 }
 
 .leaderboard {
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: var(--drox-row-gap);
 }
 
 .info {
-  min-height: 64px;
-  padding: 0 1rem 0 80px;
+  min-height: var(--drox-row-h);
+  padding-left: calc(var(--drox-pos-w) + 1rem);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+  gap: 1.5rem;
 }
 
 .info .left {
@@ -45,35 +53,35 @@
 }
 
 .info .right {
-  display: grid;
-  gap: 1rem;
-  min-width: min(40vw, 520px);
   align-items: center;
-  justify-items: end;
-  color: var(--apex-text-secondary);
+  color: var(--apex-text-primary);
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1, "lnum" 1;
 }
 
 .info .right p {
   margin: 0;
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: var(--drox-fs-body);
+  font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 100%;
 }
 
+.info .right p.source {
+  color: var(--apex-text-secondary);
+  font-weight: 600;
+}
+
 #currentIndexIndicator {
-  position: absolute;
-  right: 1rem;
-  bottom: 1rem;
-  padding: 0.25rem 0.55rem;
-  background: rgba(0, 10, 25, 0.9);
+  align-self: flex-end;
+  padding: 0.3rem 0.7rem;
+  background: var(--drox-row-bg);
   border: 1px solid var(--apex-divider);
   border-radius: 4px;
-  font-size: 0.9rem;
+  font-size: var(--drox-fs-small);
+  font-weight: 700;
   color: var(--apex-text-secondary);
   font-variant-numeric: tabular-nums;
 }

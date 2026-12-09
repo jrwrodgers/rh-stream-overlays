@@ -1,0 +1,14 @@
+{% extends 'layout-basic.html' %}{% block title %}{{ __('Stream') }}: {{ __('Consecutives by Round') }}{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('stream_overlays.static', filename='css/main/base.css') }}">
+<link rel="stylesheet" href="{{ url_for('stream_overlays.static', filename='css/' ~ theme_name ~ '/all_heats.css') }}">
+{% endblock %}
+
+{% block content %}
+<div
+  id="overlay-root"
+  data-theme="{{ theme_name }}"
+  data-class-id="{{ class_id }}"
+></div>
+<script type="module" src="{{ url_for('stream_overlays.static', filename='dist/all-heats.js') }}"></script>
+{% endblock %}

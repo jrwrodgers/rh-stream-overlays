@@ -26,6 +26,10 @@ export default defineConfig({
         "trackdraw-map": fromConfig("src/overlays/trackdraw/map.entry.tsx"),
         "trackdraw-overview": fromConfig("src/overlays/trackdraw/overview.entry.tsx"),
         topbar: fromConfig("src/overlays/topbar/topbar.entry.tsx"),
+        "last-heat-results": fromConfig("src/overlays/lastHeatResults/lastHeatResults.entry.tsx"),
+        "all-heats": fromConfig("src/overlays/allHeats/allHeats.entry.tsx"),
+        "lap-progress": fromConfig("src/overlays/lapProgress/lapProgress.entry.tsx"),
+        "heat-schedule": fromConfig("src/overlays/heatSchedule/heatSchedule.entry.tsx"),
       },
       output: {
         entryFileNames: "[name].js",

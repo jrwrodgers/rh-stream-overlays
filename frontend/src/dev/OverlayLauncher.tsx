@@ -2,7 +2,7 @@ import { Fragment, render } from "preact";
 import { useMemo, useState } from "preact/hooks";
 import "./overlayLauncher.css";
 
-type ThemeName = "apex" | "dds" | "lcdr";
+type ThemeName = "apex" | "dds" | "drox" | "lcdr";
 
 type OverlayLink = {
   group: string;
@@ -32,6 +32,13 @@ const THEMES: ThemeConfig[] = [
     label: "DDS",
     leaderboard: true,
     name: "dds",
+  },
+  {
+    accent: "#00d9ff",
+    description: "Apex-based set with consecutive-lap results",
+    label: "DROX",
+    leaderboard: true,
+    name: "drox",
   },
   {
     accent: "#22c55e",

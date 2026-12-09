@@ -74,6 +74,7 @@ nav:
     - overlays/index.md
     - Theme Packages:
       - Apex: overlays/apex.md
+      - DROx: overlays/drox.md
       - Dutch Drone Squad: overlays/dds.md
       - Liga Colombiana Drone Racing: overlays/lcdr.md
     - Overlay Types:

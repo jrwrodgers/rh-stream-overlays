@@ -1,0 +1,16 @@
+{% extends 'layout-basic.html' %}{% block title %}{{ __('Stream') }}: {{ __('Heat Schedule') }}{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('stream_overlays.static', filename='css/main/base.css') }}">
+<link rel="stylesheet" href="{{ url_for('stream_overlays.static', filename='css/' ~ theme_name ~ '/heat_schedule.css') }}">
+{% endblock %}
+
+{% block content %}
+<div
+  id="overlay-root"
+  data-theme="{{ theme_name }}"
+  data-class-id="{{ class_id }}"
+  data-num-nodes="{{ num_nodes }}"
+  data-event-name="{{ getOption('eventName') }}"
+></div>
+<script type="module" src="{{ url_for('stream_overlays.static', filename='dist/heat-schedule.js') }}"></script>
+{% endblock %}

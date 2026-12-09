@@ -1,0 +1,140 @@
+/* DROx heat schedule (§5.9): fills the viewport, one class at a time, no scrolling. */
+@import url("./tokens.css");
+@import url("../apex/heat.css");
+
+.page-heat-schedule.page-streamheat.theme-apex {
+  margin: 0;
+  height: 100vh;
+  min-height: 100vh;
+  overflow: hidden;
+  align-items: stretch;
+  justify-content: stretch;
+  padding: clamp(0.75rem, 1.5vw, 1.25rem);
+  box-sizing: border-box;
+}
+
+.page-heat-schedule .apex-canvas {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  gap: 0.75rem;
+  padding: clamp(0.75rem, 1.5vw, 1.25rem);
+  box-sizing: border-box;
+}
+
+.page-heat-schedule .apex-header {
+  flex: 0 0 auto;
+}
+
+.page-heat-schedule .apex-header h1 {
+  font-size: clamp(1.4rem, 2.8vw, 2.4rem);
+}
+
+.page-heat-schedule .apex-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.schedule-class {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  height: 100%;
+  min-height: 0;
+  animation: droxFadeIn 0.4s ease;
+}
+
+@keyframes droxFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.schedule-class__title {
+  margin: 0;
+  text-align: center;
+  font-family: "Orbitron", sans-serif;
+  font-size: clamp(1.2rem, 2.1vw, 1.75rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--apex-accent);
+  border-bottom: 1px solid var(--apex-divider);
+  padding-bottom: 0.45rem;
+}
+
+.schedule-heats {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.65rem, 1.1vw, 0.9rem);
+}
+
+.schedule-heat {
+  flex: 0 0 auto;
+  width: min(98vw, 1280px);
+  max-width: 100%;
+  padding: 0.95rem 1.35rem 1.1rem;
+  box-sizing: border-box;
+}
+
+.schedule-heat__title {
+  margin: 0 0 0.7rem;
+  text-align: center;
+  font-size: clamp(1.15rem, 1.95vw, 1.5rem);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--apex-text-primary);
+}
+
+.schedule-grid {
+  display: grid;
+  gap: 0.5rem clamp(0.55rem, 1.1vw, 1rem);
+  align-items: start;
+}
+
+.schedule-seat,
+.schedule-pilot,
+.schedule-band {
+  text-align: center;
+  min-width: 0;
+  padding: 0.35rem 0.3rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.schedule-seat {
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--apex-text-secondary);
+  font-size: clamp(1.05rem, 1.4vw, 1.3rem);
+  white-space: nowrap;
+}
+
+.schedule-pilot {
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--seat-color, var(--apex-accent));
+  text-shadow: 0 0 12px color-mix(in srgb, var(--seat-color, #00d9ff) 40%, transparent);
+  font-size: clamp(1.2rem, 1.75vw, 1.65rem);
+  line-height: 1.2;
+}
+
+.schedule-pilot.empty {
+  color: transparent;
+  text-shadow: none;
+}
+
+.schedule-band {
+  font-weight: 700;
+  font-size: clamp(1.05rem, 1.4vw, 1.3rem);
+  color: var(--apex-text-primary);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}

@@ -15,9 +15,14 @@ from .const import (
     PROJECT_ID_KEY,
     TRACKDRAW_CONFIG_SECTION,
 )
+from .drox import build_all_heats_payload
 from .trackdraw import TrackDrawOverlayStore
 from .utils import (
+    create_all_heats_markdown,
     create_heat_markdown,
+    create_heat_schedule_markdown,
+    create_lap_progress_markdown,
+    create_last_heat_results_markdown,
     create_leaderboard_markdown,
     create_nodes_markdown,
     create_topbar_markdown,
@@ -52,6 +57,10 @@ overlays: dict = {
         "leaderboard": True,
         "heat": True,
         "trackdraw_map": True,
+        "last_heat_results": True,
+        "all_heats": True,
+        "lap_progress": True,
+        "heat_schedule": True,
     },
 }
 
@@ -197,6 +206,43 @@ class StreamOverlays:
         self.create_panels(args)
         self.sync_trackdraw_cache(args)
 
+    def _register_drox_markdown(
+        self,
+        panel_id: str,
+        overlay_name: str,
+        base_path: str,
+        features: dict,
+        race_classes: list,
+    ) -> None:
+        """Register panel links for the DROx-only overlays a theme offers."""
+        blocks = {
+            "last_heat_results": (
+                "LastHeatResults",
+                lambda: create_last_heat_results_markdown(overlay_name, base_path),
+            ),
+            "lap_progress": (
+                "LapProgress",
+                lambda: create_lap_progress_markdown(overlay_name, base_path),
+            ),
+            "heat_schedule": (
+                "HeatSchedule",
+                lambda: create_heat_schedule_markdown(
+                    overlay_name, base_path, race_classes
+                ),
+            ),
+            "all_heats": (
+                "AllHeats",
+                lambda: create_all_heats_markdown(
+                    overlay_name, base_path, race_classes
+                ),
+            ),
+        }
+        for feature, (suffix, build) in blocks.items():
+            if features.get(feature):
+                self._rhapi.ui.register_markdown(
+                    panel_id, f"{overlay_name}-{suffix}", build()
+                )
+
     def create_panels(self, _args: dict) -> None:
         """Create the stream overlay panels.
 
@@ -253,6 +299,10 @@ class StreamOverlays:
                     panel_id, f"{overlay_name}-Heat", heat_markdown
                 )
 
+            self._register_drox_markdown(
+                panel_id, overlay_name, base_path, features, race_classes
+            )
+
             if features.get("trackdraw_map"):
                 trackdraw_markdown = create_trackdraw_markdown(overlay_name, base_path)
                 self._rhapi.ui.register_markdown(
@@ -263,9 +313,20 @@ class StreamOverlays:
 
 
 _OVERLAY_THEMES = frozenset(key.lower() for key in overlays)
-_LEADERBOARD_THEMES = frozenset(
-    key.lower() for key, features in overlays.items() if features.get("leaderboard")
-)
+
+
+def _themes_with(feature: str) -> frozenset[str]:
+    """Return the lowercase names of themes that offer a feature."""
+    return frozenset(
+        key.lower() for key, features in overlays.items() if features.get(feature)
+    )
+
+
+_LEADERBOARD_THEMES = _themes_with("leaderboard")
+_LAST_HEAT_RESULTS_THEMES = _themes_with("last_heat_results")
+_ALL_HEATS_THEMES = _themes_with("all_heats")
+_LAP_PROGRESS_THEMES = _themes_with("lap_progress")
+_HEAT_SCHEDULE_THEMES = _themes_with("heat_schedule")
 
 
 def _render_overlay(template: str, **kwargs: object) -> str:
@@ -293,6 +354,82 @@ def require_theme(
         return wrapper
 
     return decorator
+
+
+def _register_drox_routes(bp: Blueprint, rhapi: Any) -> None:
+    """Register routes for the DROx-only overlays and the all-heats JSON data."""
+
+    def _option_attrs() -> dict:
+        """RotorHazard options the DROx overlays read from data-* attributes."""
+        return {
+            "consecutives_count": rhapi.db.option("consecutivesCount"),
+            "min_lap_sec": rhapi.db.option("MinLapSec"),
+        }
+
+    @bp.route("/stream/overlay/<string:name>/heat/last_heat_results")
+    @require_theme(_LAST_HEAT_RESULTS_THEMES)
+    def render_last_heat_results(name: str) -> str:
+        """Render the last heat results overlay."""
+        return _render_overlay(
+            "overlays/last-heat-results.html",
+            serverInfo=None,
+            getOption=rhapi.db.option,
+            getConfig=rhapi.config.get_item,
+            __=rhapi.__,
+            theme_name=name,
+            **_option_attrs(),
+        )
+
+    @bp.route("/stream/overlay/<string:name>/heat/lap_progress")
+    @require_theme(_LAP_PROGRESS_THEMES)
+    def render_lap_progress(name: str) -> str:
+        """Render the lap progress overlay."""
+        return _render_overlay(
+            "overlays/lap-progress.html",
+            serverInfo=None,
+            getOption=rhapi.db.option,
+            getConfig=rhapi.config.get_item,
+            __=rhapi.__,
+            theme_name=name,
+            num_nodes=len(rhapi.interface.seats),
+            **_option_attrs(),
+        )
+
+    @bp.route("/stream/overlay/<string:name>/heat/schedule", defaults={"class_id": 0})
+    @bp.route("/stream/overlay/<string:name>/heat/schedule/<int:class_id>")
+    @require_theme(_HEAT_SCHEDULE_THEMES)
+    def render_heat_schedule(name: str, class_id: int) -> str:
+        """Render the heat schedule overlay (all classes, or one pinned class)."""
+        return _render_overlay(
+            "overlays/heat-schedule.html",
+            serverInfo=None,
+            getOption=rhapi.db.option,
+            getConfig=rhapi.config.get_item,
+            __=rhapi.__,
+            theme_name=name,
+            class_id=class_id,
+            num_nodes=len(rhapi.interface.seats),
+        )
+
+    @bp.route("/stream/overlay/<string:name>/leaderboard/<int:class_id>/all_heats")
+    @require_theme(_ALL_HEATS_THEMES)
+    def render_all_heats(name: str, class_id: int) -> str:
+        """Render the consecutives-by-round overlay for one class."""
+        return _render_overlay(
+            "overlays/all-heats.html",
+            serverInfo=None,
+            getOption=rhapi.db.option,
+            getConfig=rhapi.config.get_item,
+            __=rhapi.__,
+            theme_name=name,
+            class_id=class_id,
+        )
+
+    @bp.route("/stream/overlay/<string:name>/leaderboard/<int:class_id>/all_heats/data")
+    @require_theme(_ALL_HEATS_THEMES)
+    def get_all_heats_data(name: str, class_id: int) -> object:  # noqa: ARG001
+        """Return each pilot's best consecutive result per round as JSON."""
+        return jsonify(build_all_heats_payload(rhapi, class_id))
 
 
 def initialize(rhapi: object) -> None:
@@ -385,6 +522,8 @@ def initialize(rhapi: object) -> None:
             theme_name=name,
             num_nodes=len(rhapi.interface.seats),
         )
+
+    _register_drox_routes(bp, rhapi)
 
     @bp.route("/stream/overlay/<string:name>/trackdraw/map")
     @require_theme()

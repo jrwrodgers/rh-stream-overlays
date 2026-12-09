@@ -1,0 +1,162 @@
+/* DROx lap progress (§5.8). */
+@import url("./tokens.css");
+
+:root {
+  --lp-track-bg: rgba(10, 16, 31, 0.72);
+  --lp-track-line: rgba(255, 255, 255, 0.16);
+  --lp-mark: rgba(255, 255, 255, 0.5);
+  --lp-finish: rgba(255, 255, 255, 0.9);
+  --lp-dot-size: clamp(16px, 1.15vw, 26px);
+  --lp-label-width: clamp(160px, 15vw, 290px);
+  --lp-inset: clamp(10px, 0.65vw, 16px);
+}
+
+.page-lap-progress {
+  margin: 0;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  font-family: "Rajdhani", sans-serif;
+  color: var(--apex-text-primary);
+}
+
+.lp-shell {
+  box-sizing: border-box;
+  width: min(96vw, 2200px);
+  min-height: clamp(140px, calc(86px + var(--pilot-count, 4) * 42px), 42vh);
+  background: linear-gradient(110deg, rgba(9, 14, 26, 0.92), rgba(9, 14, 26, 0.74));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  box-shadow: 0 18px 55px rgba(0, 0, 0, 0.45);
+  padding: clamp(18px, 1.4vw, 30px) clamp(18px, 1.9vw, 42px) clamp(8px, 0.7vw, 16px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.lp-rows {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, 0.4vw, 10px);
+}
+
+.lp-row {
+  display: grid;
+  grid-template-columns: var(--lp-label-width) 1fr clamp(52px, 4.2vw, 88px);
+  align-items: center;
+  gap: clamp(10px, 0.85vw, 20px);
+}
+
+.lp-label {
+  font-size: clamp(17px, 1.15vw, 28px);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pilot_color, #fff);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lp-track {
+  position: relative;
+  height: clamp(20px, 1.2vw, 30px);
+  background: var(--lp-track-bg);
+  border: 1px solid var(--lp-track-line);
+  border-radius: 999px;
+}
+
+/* Rail: the usable track width, inset so dots at 0% and 100% stay inside the pill. */
+.lp-rail {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--lp-inset);
+  right: var(--lp-inset);
+}
+
+.lp-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  transform: translateY(-50%);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.78));
+}
+
+.lp-markers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.lp-marker {
+  position: absolute;
+  top: 50%;
+  width: 2px;
+  height: 12px;
+  transform: translate(-1px, -50%);
+  background: var(--lp-mark);
+  border-radius: 999px;
+}
+
+/* Finish: chequered square. */
+.lp-marker.finish {
+  width: 10px;
+  height: 10px;
+  border-radius: 0;
+  transform: translate(-5px, -50%);
+  background: conic-gradient(
+    var(--lp-finish) 0 90deg,
+    transparent 90deg 180deg,
+    var(--lp-finish) 180deg 270deg,
+    transparent 270deg 360deg
+  );
+  outline: 1px solid rgba(255, 255, 255, 0.82);
+}
+
+.lp-marker-label {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  transform: translateX(-50%);
+  font-size: clamp(10px, 0.7vw, 14px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* The mover spans the rail; translateX(n%) moves the dot n% along it. */
+.lp-mover {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.lp-dot {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: var(--lp-dot-size);
+  height: var(--lp-dot-size);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--pilot_color, #fff);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.46), 0 0 22px rgba(255, 255, 255, 0.45);
+}
+
+.lp-row.finished .lp-dot {
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.46), 0 0 20px var(--drox-finished);
+}
+
+.lp-position {
+  font-size: clamp(12px, 0.85vw, 18px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.84);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

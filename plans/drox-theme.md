@@ -109,13 +109,13 @@ All motion is skipped when `prefers-reduced-motion: reduce` is set (OBS doesn't 
 | Lap times, holeshot (all overlays) | `S.mmm`, total seconds with no minutes | `12.345`, `75.120` |
 | Node total / fastest | `S.mmm` | `81.002` |
 | Consecutive value | `N/S.mmm` | `3/38.912` |
-| Results tables (last heat, all heats, leaderboards) | **Open question Q1**; legacy uses `N/MM:SS.mmm` | `3/00:38.912` |
+| Results tables (last heat, all heats, leaderboards) | `N/S.mmm`, the same as the node (Q1) | `3/38.912` |
 
 These conversions live in one place, `frontend/src/themes/drox/format.ts` (`toSecondsMs`, `formatConsecutive`). No overlay parses or formats times itself.
 
 ### 3.6 Connection warning
 
-Upstream's `ConnectionWarning` component is used unchanged. Legacy restyled it green for every theme with `!important` rules in `main/base.css` and `apex/node.css`. **Do not port that.** If DROx wants a different warning style, it goes only in `css/drox/*`, scoped to `[data-theme="drox"]` (see Q5).
+Upstream's `ConnectionWarning` component is used unchanged. Legacy restyled it green for every theme with `!important` rules in `main/base.css` and `apex/node.css`. **Do not port that.** DROx keeps its green warning style (Q5), but only in `css/drox/*`, scoped to `[data-theme="drox"]`.
 
 ---
 
@@ -224,7 +224,7 @@ Do not port: index-based class lookup, `.html()` with class names, the timer tha
 
 ### 5.6 Last heat results: `/stream/overlay/drox/heat/last_heat_results`
 
-Purpose: the full result of the most recently **completed** heat (see Q2).
+Purpose: the full result of the most recently **finished** heat (Q2). While the next heat is running, the overlay keeps showing the previous finished heat.
 
 - **Header:** lead label "Results", h1 "Last Heat Results – {heat name}" at `clamp(1.1rem, 2.8vw, 2.2rem)`, 2px accent bottom border.
 - **Round-type line:** 1rem 700 uppercase secondary, e.g. "Round Type: Fastest Consecutive" (or Race Time, Fastest Lap, Cumulative Points per Heat).
@@ -253,18 +253,18 @@ Purpose: the full result of the most recently **completed** heat (see Q2).
 
 Purpose: for a consecutives class, show each pilot's best consecutive result in every round.
 
-- **Header:** lead label "Leaderboard", title "Fastest Consecutive Laps" (`clamp(0.7rem, 1.2vw, 1.05rem)` in legacy; **review this; it looks unintentionally small**). Section label "Pilot consecutive results by round".
+- **Header:** lead label "Leaderboard", title "Fastest Consecutive Laps" (`clamp(0.7rem, 1.2vw, 1.05rem)`; deliberately small, keep as is (Q9)). Section label "Pilot consecutive results by round".
 - **Table:** Pilot 20% (left, uppercase 700) · Best Time 14% (700) · R1…R10. Cells are 0.95rem with 0.65rem 0.55rem padding; headers are 0.82rem uppercase in secondary colour on `--drox-header-cell-bg`.
 - **Values:**
   - `N/time`.
   - `-` in muted colour when there is no entry.
-  - Started but no valid consecutive: **label per Q4** (legacy shows "DNS").
+  - Started but no valid consecutive: `DNF` in muted colour (Q4).
   - Each pilot's best round is drawn in `--drox-fastest` with a glow.
 - **Sort:** most laps first, then shortest time, then callsign.
 - **More than 10 rounds:** two pages (R1–R10, then R11–Rn), switching every 8s. New data keeps the current page and does not restart the timer.
 - **Data:** `GET /stream/overlay/drox/leaderboard/<class_id>/all_heats/data` returns `{class_id, class_name, rows:[{callsign, rounds:{"1": "3/38.912"}, best_consecutive}], max_rounds}`.
   - Races are ordered by `race.id`, not `start_time`.
-  - Round numbering per Q3.
+  - R*n* is the heat's round number (`round_id`), so pilots line up by round (Q3). If a pilot has two results for the same round, keep the better one.
   - The callsign is always taken from the pilot record, never left as a placeholder.
   - Socket `result_data` is only a fallback when the endpoint fails.
   - Fetches are tagged with the class they were made for, and a response for a different class is ignored.
@@ -283,14 +283,14 @@ Purpose: a live view of how far each pilot is through the race, one row per pilo
   - **Markers:** 2×12px ticks (`rgba(255,255,255,0.5)`) at HS and at each lap. The finish is a 10px chequered square. Labels (`HS`, `L1`…`Ln`, `clamp(10px, 0.7vw, 14px)` 700) appear **only above the top row**.
   - **Dot:** `clamp(16px, 1.15vw, 26px)` circle in pilot colour, with a 2px dark ring and a white glow. Once the pilot finishes, the glow turns green.
   - **Position:** ordinal (`1st`), `clamp(12px, 0.85vw, 18px)` 700, right-aligned.
-- **Track geometry:** holeshot = 0.32 lap units; total = 0.32 + target laps. The target laps come from the active format's `number_laps_win`, or 6 when that is unset or 0 (see Q7 for timed and consecutive formats). Laps beyond the target stay at the finish.
+- **Track geometry:** holeshot = 0.32 lap units; total = 0.32 + target laps. The target laps come from the active format's `number_laps_win`, When it is unset or 0 (timed and consecutive formats), size the track for a **2-minute race** (Q7): target laps = `ceil(120 s / expected lap time)`, using the expected lap time TrackDraw has learned for the heat, or 10 laps when there is none yet. The target is fixed at race start, so markers don't move mid-race. Laps beyond the target stay at the finish.
 - **Motion model:**
   - Between laps, the dot moves at a speed derived from the pilot's most recent lap time (12s before the first lap).
   - Each recorded lap snaps the dot to that lap's marker.
   - If the dot passes the next marker and no lap is recorded within 2s, it is pulled back to the marker and waits there.
   - When the race isn't running, dots sit at their confirmed position.
   - At race start, dots start at 0.
-  - Reuse TrackDraw's `pilotState` (`createPilot`, `setPilotAnchor`, `estimateProgress`, `learnLapSamples`) where it fits, rather than keeping a second model (Q6).
+  - Build on TrackDraw's `pilotState` (`createPilot`, `setPilotAnchor`, `estimateProgress`, `learnLapSamples`), not a separate model (Q6).
 - **Rendering:** rebuild the markers whenever the target lap count changes. Use refs rather than re-querying or re-appending the DOM on every frame. Only move the dot's position (via `transform`) at 60fps.
 
 ### 5.9 Heat schedule: `/stream/overlay/drox/heat/schedule[/<class_id>]`
@@ -347,14 +347,16 @@ Each phase ends with `npm run build` passing, ruff passing, a check in the dev `
 - The heat schedule shows every class in turn while `heat_data` keeps updating.
 - Overlays of other themes (DDS, LCDR, Apex) look exactly the same before and after the change.
 
-## 9. Open questions
+## 9. Decisions
 
-- **Q1 Time format in tables:** use `N/S.mmm` everywhere (consistent with the node), or keep `N/MM:SS.mmm` in the results tables?
-- **Q2 Last heat results:** confirm it should be the last *completed* heat, not live.
-- **Q3 All-heats round numbering:** should R*n* be the heat's round number (pilots line up by round), or each pilot's *n*-th attempt (legacy server behaviour)?
-- **Q4 Label for "flew but no valid consecutive":** `DNS` (legacy), `DNF`, or `–`?
-- **Q5 Connection warning:** keep upstream's style, or a green DROx-only variant?
-- **Q6 Lap progress engine:** reuse TrackDraw's `pilotState`, or port the simpler legacy model?
-- **Q7 Lap progress in timed or consecutive formats:** what should the track length be when `number_laps_win` is 0?
-- **Q8 Upstream contribution:** is DROx meant to go back to dutchdronesquad (keep the new overlays theme-agnostic, use English plus `__()`), or stay in this fork only?
-- **Q9 All-heats title size:** keep it small, or use the standard h1?
+Answered by the owner on 2026-12-09:
+
+- **Q1 Time format in tables:** `N/S.mmm` everywhere, the same as the node.
+- **Q2 Last heat results:** the last finished heat, never the live one.
+- **Q3 All-heats round numbering:** R*n* is the heat's round number.
+- **Q4 Flew but no valid consecutive:** `DNF`.
+- **Q5 Connection warning:** keep the green variant, scoped to DROx only.
+- **Q6 Lap progress engine:** reuse TrackDraw's `pilotState`.
+- **Q7 Lap progress with no lap target:** size the track for a 2-minute race (§5.8).
+- **Q8 Upstream contribution:** DROx stays in this fork. The new overlays can be DROx-only, but still use `__()` for text.
+- **Q9 All-heats title size:** keep it small.

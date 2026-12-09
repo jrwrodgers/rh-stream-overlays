@@ -1,4 +1,4 @@
-/* DROx design tokens (plans/drox-theme.md §3). Imported first by every DROx stylesheet. */
+/* DROx design tokens. Imported first by every DROx stylesheet. */
 @import url("https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@600;700;800;900&family=Oxanium:wght@500;600;700&display=swap");
 
 :root {
@@ -31,7 +31,7 @@
   --drox-warning: #48ff7a;
 }
 
-/* Connection warning: green pill, top centre, DROx pages only (§3.6).
+/* Connection warning: green pill, top centre, DROx pages only.
    "body" raises specificity above the Apex node rules imported after this file. */
 html.drox-theme-page body .socket-warning {
   position: fixed;

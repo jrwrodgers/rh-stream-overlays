@@ -8,7 +8,7 @@ export const HOLESHOT_UNITS = 0.32;
 export const BASELINE_LAP_MS = 12_000;
 /** How long a dot may run past a marker before it is pulled back to wait. */
 export const OVERSHOOT_GRACE_MS = 2_000;
-/** Track length for formats without a lap target: a 2-minute race (Q7). */
+/** Track length for formats without a lap target: a 2-minute race. */
 export const TIMED_RACE_MS = 120_000;
 export const DEFAULT_TIMED_TARGET_LAPS = 10;
 

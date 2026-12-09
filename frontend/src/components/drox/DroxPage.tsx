@@ -16,7 +16,7 @@ type Props = {
   children: ComponentChildren;
 };
 
-/** Apex-style canvas shared by the DROx-only overlays (§3.3). */
+/** Apex-style canvas shared by the DROx-only overlays. */
 export function DroxPage({ theme, connection, pageClass, lead, title, chips = [], children }: Props) {
   useEffect(() => {
     const classes = themePageClasses(theme);

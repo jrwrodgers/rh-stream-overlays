@@ -1,4 +1,4 @@
-/* DROx heat schedule (§5.9): fills the viewport, one class at a time, no scrolling. */
+/* DROx heat schedule: fills the viewport, one class at a time, no scrolling. */
 @import url("./tokens.css");
 @import url("../apex/heat.css");
 @import url("./system.css");

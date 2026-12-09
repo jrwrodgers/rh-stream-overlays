@@ -58,7 +58,7 @@ Start with a theme package when you want a cohesive look. Use the overlay type p
 | [Topbars](types/topbars.md) | Apex, DDS, DROx, LCDR | Race title, event branding, and timer context |
 | [Upcoming heat](types/upcoming-heat.md) | Apex, DDS, DROx, LCDR | Pre-race lineups and intermission scenes |
 | [Leaderboards](types/leaderboards.md) | DDS, DROx | Class and overall rankings |
-| [DROx extras](drox.md) | DROx | Last heat results, consecutives by round, lap progress, heat schedule |
+| [DROx extras](drox.md) | DROx | Last heat results, consecutives by round, heat schedule |
 
 ## Integrations
 

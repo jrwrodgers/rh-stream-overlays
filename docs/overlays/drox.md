@@ -1,6 +1,6 @@
 ---
 title: DROx
-description: DROx overlay theme for RotorHazard, built on Apex with consecutive-lap results, lap progress and a heat schedule.
+description: DROx overlay theme for RotorHazard, built on Apex with consecutive-lap results and a heat schedule.
 ---
 
 # DROx
@@ -8,7 +8,7 @@ description: DROx overlay theme for RotorHazard, built on Apex with consecutive-
 DROx builds on the [Apex](apex.md) look: dark glass panels, a cyan accent, and Orbitron and Rajdhani type. It adds overlays for consecutive-lap racing and for running an event. All times are shown in seconds with milliseconds (`75.120`), and consecutive results as laps/time (`3/38.912`).
 
 !!! note "Available overlays"
-    DROx ships a **node overlay**, **topbar**, **upcoming heat**, **class and overall leaderboards**, **last heat results**, **consecutives by round**, **lap progress** and a **heat schedule**. It also supports the TrackDraw map and overview through the [TrackDraw integration](../integrations/trackdraw/index.md).
+    DROx ships a **node overlay**, **topbar**, **upcoming heat**, **class and overall leaderboards**, **last heat results**, **consecutives by round** and a **heat schedule**. It also supports the TrackDraw map and overview through the [TrackDraw integration](../integrations/trackdraw/index.md).
 
 Every overlay is designed for a 1920×1080 browser source with a transparent background, and also works at 1280×720. Each link is listed in RotorHazard under **Streams → DROX - OBS Overlays**.
 
@@ -61,16 +61,6 @@ Each pilot's best consecutive result in every round of a class, with their best 
 
 ```bash
 RH-IP:5000/stream/overlay/drox/leaderboard/[CLASS_ID]/all_heats
-```
-
-## Lap progress
-
-One row per pilot in the current heat, with a dot moving along a track from the holeshot to the finish. Each recorded lap snaps the dot to its marker. Between laps it moves at the pilot's learned pace. If a lap is late, the dot waits at the next marker.
-
-For formats with a lap target, the track has that many laps. For timed and consecutive formats, the track is sized for a 2-minute race at the heat's average pace (10 laps when no pace is known yet), and is fixed when the race starts.
-
-```bash
-RH-IP:5000/stream/overlay/drox/heat/lap_progress
 ```
 
 ## Heat schedule

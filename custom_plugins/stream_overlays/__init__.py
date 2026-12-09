@@ -21,7 +21,6 @@ from .utils import (
     create_all_heats_markdown,
     create_heat_markdown,
     create_heat_schedule_markdown,
-    create_lap_progress_markdown,
     create_last_heat_results_markdown,
     create_leaderboard_markdown,
     create_nodes_markdown,
@@ -59,7 +58,6 @@ overlays: dict = {
         "trackdraw_map": True,
         "last_heat_results": True,
         "all_heats": True,
-        "lap_progress": True,
         "heat_schedule": True,
     },
 }
@@ -220,10 +218,6 @@ class StreamOverlays:
                 "LastHeatResults",
                 lambda: create_last_heat_results_markdown(overlay_name, base_path),
             ),
-            "lap_progress": (
-                "LapProgress",
-                lambda: create_lap_progress_markdown(overlay_name, base_path),
-            ),
             "heat_schedule": (
                 "HeatSchedule",
                 lambda: create_heat_schedule_markdown(
@@ -325,7 +319,6 @@ def _themes_with(feature: str) -> frozenset[str]:
 _LEADERBOARD_THEMES = _themes_with("leaderboard")
 _LAST_HEAT_RESULTS_THEMES = _themes_with("last_heat_results")
 _ALL_HEATS_THEMES = _themes_with("all_heats")
-_LAP_PROGRESS_THEMES = _themes_with("lap_progress")
 _HEAT_SCHEDULE_THEMES = _themes_with("heat_schedule")
 
 
@@ -363,7 +356,6 @@ def _register_drox_routes(bp: Blueprint, rhapi: Any) -> None:
         """RotorHazard options the DROx overlays read from data-* attributes."""
         return {
             "consecutives_count": rhapi.db.option("consecutivesCount"),
-            "min_lap_sec": rhapi.db.option("MinLapSec"),
         }
 
     @bp.route("/stream/overlay/<string:name>/heat/last_heat_results")
@@ -377,21 +369,6 @@ def _register_drox_routes(bp: Blueprint, rhapi: Any) -> None:
             getConfig=rhapi.config.get_item,
             __=rhapi.__,
             theme_name=name,
-            **_option_attrs(),
-        )
-
-    @bp.route("/stream/overlay/<string:name>/heat/lap_progress")
-    @require_theme(_LAP_PROGRESS_THEMES)
-    def render_lap_progress(name: str) -> str:
-        """Render the lap progress overlay."""
-        return _render_overlay(
-            "overlays/lap-progress.html",
-            serverInfo=None,
-            getOption=rhapi.db.option,
-            getConfig=rhapi.config.get_item,
-            __=rhapi.__,
-            theme_name=name,
-            num_nodes=len(rhapi.interface.seats),
             **_option_attrs(),
         )
 

@@ -138,15 +138,6 @@ def create_last_heat_results_markdown(overlay_name: str, base_path: str) -> str:
     )
 
 
-def create_lap_progress_markdown(overlay_name: str, base_path: str) -> str:
-    """Create the markdown link for the lap progress overlay."""
-    return (
-        "## Heat / Lap Progress\n"
-        f"- <a href='{base_path}/heat/lap_progress' target='_blank'>"
-        f"{overlay_name} Overlay - Lap Progress</a>\n"
-    )
-
-
 def create_heat_schedule_markdown(
     overlay_name: str, base_path: str, race_classes: list
 ) -> str:

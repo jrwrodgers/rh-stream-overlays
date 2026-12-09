@@ -1,0 +1,33 @@
+{% extends "layout-basic.html" %}
+{% block title %}{{ __('Stream') }}: {{ __('Heat Schedule') }}{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('stream_overlays.static', filename='css/main/base.css') }}">
+<link rel="stylesheet" href="{{ url_for('stream_overlays.static', filename='css/drox/heat.css') }}">
+<link rel="stylesheet" href="{{ url_for('stream_overlays.static', filename='css/drox/heat_schedule.css') }}">
+<script>
+    stream_class_id = '{{ class_id | default(0) }}';
+    heat_schedule_num_nodes = {{ num_nodes }};
+</script>
+<script type="text/javascript" charset="utf-8" src="{{ url_for('stream_overlays.static', filename='js/heat/drox/heat_schedule.js') }}"></script>
+{% endblock %}
+
+{% block content %}
+<main class="page-streamheat theme-apex page-heat-schedule">
+    <div class="apex-canvas heat-schedule-canvas">
+        <header class="apex-header">
+            <div class="apex-header__primary">
+                <p class="lead-label">{{ __('Schedule') }}</p>
+                <h1 class="heat-schedule-title">{{ __('Heat Schedule') }}</h1>
+            </div>
+            <div class="apex-header__meta">
+                <span class="meta-chip event-name">{{ getOption('eventName') }}</span>
+                <span class="meta-chip" id="schedule-filter-label"></span>
+            </div>
+        </header>
+        <section class="apex-body">
+            <div id="heat-schedule-root" class="heat-schedule-root"></div>
+        </section>
+    </div>
+</main>
+{% endblock %}

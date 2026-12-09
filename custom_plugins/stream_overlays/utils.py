@@ -97,6 +97,7 @@ def create_heat_markdown(
     show_last_heat_results: bool = False,
     show_all_heats: bool = False,
     show_lap_progress: bool = False,
+    show_heat_schedule: bool = False,
 ) -> str:
     """Create markdown link for the upcoming heat overlay.
 
@@ -129,5 +130,10 @@ def create_heat_markdown(
         heat_markdown += (
             f"- <a href='{base_path}/heat/lap_progress' target='_blank'>"
             f"{overlay_name} Overlay - Lap Progress</a>\n"
+        )
+    if show_heat_schedule:
+        heat_markdown += (
+            f"- <a href='{base_path}/heat/schedule' target='_blank'>"
+            f"{overlay_name} Overlay - Heat Schedule</a>\n"
         )
     return heat_markdown

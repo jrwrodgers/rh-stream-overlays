@@ -5,6 +5,8 @@ var data_dependencies = [
   "leaderboard",
   "current_laps",
   "current_heat",
+  "format_data",
+  "class_data",
 ];
 
 // Store previous total lap count to detect new laps
@@ -51,6 +53,15 @@ NodeOverlay.prototype.updatePilotInfo = function (pilotData, primaryLeaderboard)
     pilotData = reformatted;
   }
   return _droxOriginalUpdatePilotInfo.call(this, pilotData, primaryLeaderboard);
+};
+
+var _droxOriginalFormatRankStat = NodeOverlay.prototype.formatRankStat;
+NodeOverlay.prototype.formatRankStat = function (pilotData, primaryLeaderboard) {
+  var value = _droxOriginalFormatRankStat.call(this, pilotData, primaryLeaderboard);
+  if (this.isConsecutiveRace()) {
+    return this.toSecondsMs(value);
+  }
+  return value;
 };
 
 // Override showCurrentLaps to only add new laps, not rebuild entire list
@@ -111,6 +122,7 @@ NodeOverlay.prototype.showCurrentLaps = function () {
     previousTotalLapCount = totalLapCount;
     previousEffectiveLimit = effectiveLimit;
     this.updateFastestLapHighlight(displayLaps, nodeIndex);
+    this.refreshConsecutiveDisplay();
     return;
   }
 
@@ -145,6 +157,7 @@ NodeOverlay.prototype.showCurrentLaps = function () {
     ? allLaps.slice(Math.max(allLaps.length - effectiveLimit, 0))
     : allLaps;
   this.updateFastestLapHighlight(highlightLaps, nodeIndex);
+  this.refreshConsecutiveDisplay();
 };
 
 // Update fastest lap highlighting dynamically

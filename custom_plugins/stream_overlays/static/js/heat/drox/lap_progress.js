@@ -13,10 +13,10 @@ var data_dependencies = [
   "use strict";
 
   var HOLSESHOT_DISTANCE = 0.32;
-  var DEFAULT_TARGET_LAPS = 5;
+  var DEFAULT_TARGET_LAPS = 6;
   var DEFAULT_LAP_MS = 12000;
-  var CATCH_UP_MS = 2500;
-  var MAX_CATCHUP_UNITS_PER_SEC = 0.9;
+  var OVERSHOOT_TIMEOUT_MS = 2000;
+  var MARKER_HOLD_EPSILON = 0.008;
 
   var state = {
     raceStatus: null,
@@ -160,25 +160,138 @@ var data_dependencies = [
     if (lapNumber === 0) {
       return HOLSESHOT_DISTANCE;
     }
-    return HOLSESHOT_DISTANCE + lapNumber;
+    // Extra laps beyond the race target stay pinned at the finish marker.
+    var effectiveLap = Math.min(lapNumber, state.targetLaps);
+    return HOLSESHOT_DISTANCE + effectiveLap;
   }
 
-  /** Lap duration (ms) used for forward extrapolation: last completed timing lap only. */
+  /** Next lap marker ahead of last confirmed progress (HS, L1, L2, …). */
+  function nextUnconfirmedMarkerUnits(measuredUnits) {
+    var measured = measuredUnits || 0;
+    if (measured < HOLSESHOT_DISTANCE) {
+      return Math.min(HOLSESHOT_DISTANCE, totalTrackUnits());
+    }
+    return Math.min(measured + 1, totalTrackUnits());
+  }
+
+  function clearOvershootState(pilot) {
+    pilot.waitingForLap = false;
+    pilot.waitHoldUnits = 0;
+    pilot.overshootPastMarkerSinceMs = 0;
+  }
+
+  function isPastUnconfirmedMarker(displayUnits, measuredUnits) {
+    return (displayUnits || 0) > nextUnconfirmedMarkerUnits(measuredUnits) + MARKER_HOLD_EPSILON;
+  }
+
+  /**
+   * If extrapolation passes the next marker without a lap time, pull back to that
+   * marker after OVERSHOOT_TIMEOUT_MS and hold until current_laps confirms it.
+   */
+  function updateOvershootHold(pilot, measuredUnits, nowMs, raceRunning) {
+    if (!raceRunning || isPilotFinished(pilot)) {
+      clearOvershootState(pilot);
+      return;
+    }
+
+    var marker = nextUnconfirmedMarkerUnits(measuredUnits);
+
+    if (pilot.waitingForLap) {
+      if (measuredUnits + MARKER_HOLD_EPSILON >= pilot.waitHoldUnits) {
+        clearOvershootState(pilot);
+        return;
+      }
+      pilot.displayUnits = pilot.waitHoldUnits;
+      pilot.catchupVelocity = 0;
+      pilot.catchupUntilMs = 0;
+      return;
+    }
+
+    if (isPastUnconfirmedMarker(pilot.displayUnits, measuredUnits)) {
+      if (!pilot.overshootPastMarkerSinceMs) {
+        pilot.overshootPastMarkerSinceMs = nowMs;
+      } else if (nowMs - pilot.overshootPastMarkerSinceMs >= OVERSHOOT_TIMEOUT_MS) {
+        pilot.waitingForLap = true;
+        pilot.waitHoldUnits = marker;
+        pilot.displayUnits = marker;
+        pilot.overshootPastMarkerSinceMs = 0;
+        pilot.catchupVelocity = 0;
+        pilot.catchupUntilMs = 0;
+      }
+    } else {
+      pilot.overshootPastMarkerSinceMs = 0;
+    }
+  }
+
+  function parseFormattedLapToMs(str) {
+    if (!str || typeof str !== "string") {
+      return NaN;
+    }
+    var s = str.trim();
+    if (!s || s === "-") {
+      return NaN;
+    }
+    var minSecMatch = s.match(/^(\d+):(\d{1,2})[.:](\d{1,3})$/);
+    if (minSecMatch) {
+      var millis = minSecMatch[3];
+      while (millis.length < 3) {
+        millis += "0";
+      }
+      return (
+        (parseInt(minSecMatch[1], 10) * 60 + parseInt(minSecMatch[2], 10)) * 1000 +
+        parseInt(millis.slice(0, 3), 10)
+      );
+    }
+    var secMatch = s.match(/^(\d+)[.:](\d{1,3})$/);
+    if (secMatch) {
+      var secMillis = secMatch[2];
+      while (secMillis.length < 3) {
+        secMillis += "0";
+      }
+      return parseInt(secMatch[1], 10) * 1000 + parseInt(secMillis.slice(0, 3), 10);
+    }
+    return NaN;
+  }
+
+  /** Lap duration (ms) from a single lap entry (matches RH node/heat helpers). */
+  function lapDurationMs(lap) {
+    if (!lap) {
+      return NaN;
+    }
+    var lapNumber = parseInt(lap.lap_number, 10);
+    if (isNaN(lapNumber) || lapNumber <= 0) {
+      return NaN;
+    }
+    if (typeof lap.lap_raw === "number" && !isNaN(lap.lap_raw) && lap.lap_raw > 0) {
+      return lap.lap_raw;
+    }
+    var lapRaw = parseFloat(lap.lap_raw);
+    if (!isNaN(lapRaw) && lapRaw > 0) {
+      return lapRaw;
+    }
+    if (typeof lap.lap_time === "number" && !isNaN(lap.lap_time) && lap.lap_time > 0) {
+      return lap.lap_time;
+    }
+    if (typeof lap.time === "number" && !isNaN(lap.time) && lap.time > 0) {
+      return lap.time;
+    }
+    return parseFormattedLapToMs(lap.lap_time_formatted || lap.lap_time || "");
+  }
+
+  /** Lap duration (ms) for forward extrapolation: prefer the most recently logged timing lap. */
   function extrapolationLapMsFromLaps(laps, previousMs) {
     if (!laps || !laps.length) {
       return previousMs || DEFAULT_LAP_MS;
     }
-    for (var i = laps.length - 1; i >= 0; i--) {
-      var lap = laps[i];
-      var lapNumber = parseInt(lap.lap_number, 10);
-      var lapRaw = parseFloat(lap.lap_raw);
-      if (
-        !isNaN(lapNumber) &&
-        lapNumber > 0 &&
-        !isNaN(lapRaw) &&
-        lapRaw > 0
-      ) {
-        return lapRaw;
+    var last = laps[laps.length - 1];
+    var lastMs = lapDurationMs(last);
+    if (!isNaN(lastMs) && lastMs > 0) {
+      return lastMs;
+    }
+    for (var i = laps.length - 2; i >= 0; i--) {
+      var ms = lapDurationMs(laps[i]);
+      if (!isNaN(ms) && ms > 0) {
+        return ms;
       }
     }
     return previousMs || DEFAULT_LAP_MS;
@@ -196,14 +309,9 @@ var data_dependencies = [
     if (dtMs <= 0) {
       return;
     }
-    var nowRunning = isRaceRunning() && !isPilotFinished(pilot);
+    var nowRunning =
+      isRaceRunning() && !isPilotFinished(pilot) && !pilot.waitingForLap;
     var velocity = nowRunning ? pilot.baseVelocity : 0;
-    if (pilot.catchupUntilMs && nowMs < pilot.catchupUntilMs) {
-      velocity += pilot.catchupVelocity;
-    } else {
-      pilot.catchupVelocity = 0;
-      pilot.catchupUntilMs = 0;
-    }
     pilot.displayUnits = clamp(
       (pilot.displayUnits || 0) + velocity * dtMs,
       0,
@@ -212,12 +320,11 @@ var data_dependencies = [
     pilot.lastUpdateMs = nowMs;
   }
 
-  function applyCatchupGradient(pilot, measuredUnits, nowMs) {
-    var error = measuredUnits - (pilot.displayUnits || 0);
-    var desiredCatchup = error / CATCH_UP_MS; // units/ms
-    var maxAbs = MAX_CATCHUP_UNITS_PER_SEC / 1000; // units/ms
-    pilot.catchupVelocity = clamp(desiredCatchup, -maxAbs, maxAbs);
-    pilot.catchupUntilMs = nowMs + CATCH_UP_MS;
+  /** Anchor display on a confirmed lap; next segment speed comes from estimatedLapMs. */
+  function syncDisplayOnNewLap(pilot, measuredUnits) {
+    pilot.displayUnits = measuredUnits;
+    pilot.catchupVelocity = 0;
+    pilot.catchupUntilMs = 0;
   }
 
   function isPilotFinished(pilot) {
@@ -265,6 +372,9 @@ var data_dependencies = [
           catchupVelocity: 0,
           catchupUntilMs: 0,
           lastLapCount: 0,
+          waitingForLap: false,
+          waitHoldUnits: 0,
+          overshootPastMarkerSinceMs: 0,
           color: "",
         };
         state.pilotsByNode[node] = pilot;
@@ -282,9 +392,7 @@ var data_dependencies = [
         laps,
         pilot.estimatedLapMs
       );
-      pilot.baseVelocity =
-        1 / Math.max(800, pilot.estimatedLapMs);
-      advancePilotUnits(pilot, now);
+      pilot.baseVelocity = 1 / Math.max(800, pilot.estimatedLapMs);
 
       // Reset interpolation clock at race start so dots begin from the left
       // instead of carrying elapsed time from pre-race state.
@@ -297,6 +405,7 @@ var data_dependencies = [
         pilot.lastUpdateMs = now;
         pilot.catchupVelocity = 0;
         pilot.catchupUntilMs = 0;
+        clearOvershootState(pilot);
       }
 
       // If lap stream resets (new race), force a clean baseline.
@@ -305,15 +414,22 @@ var data_dependencies = [
         pilot.lastUpdateMs = now;
         pilot.catchupVelocity = 0;
         pilot.catchupUntilMs = 0;
+        clearOvershootState(pilot);
       }
 
       if (lapCount !== pilot.lastLapCount) {
-        applyCatchupGradient(pilot, measured, now);
+        clearOvershootState(pilot);
+        syncDisplayOnNewLap(pilot, measured);
       } else if (!raceRunning) {
         pilot.displayUnits = measured;
         pilot.catchupVelocity = 0;
         pilot.catchupUntilMs = 0;
+        clearOvershootState(pilot);
+      } else {
+        updateOvershootHold(pilot, measured, now, raceRunning);
       }
+
+      advancePilotUnits(pilot, now);
 
       pilot.completedUnits = measured;
       pilot.lastLapCount = lapCount;

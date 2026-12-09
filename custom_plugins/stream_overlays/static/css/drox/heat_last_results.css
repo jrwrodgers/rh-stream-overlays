@@ -13,7 +13,7 @@
 }
 
 .results-header #results-title {
-    font-size: clamp(1.3rem, 4.4vw, 3.6rem);
+    font-size: clamp(1.1rem, 2.8vw, 2.2rem);
 }
 
 .round-type-description {

@@ -1,0 +1,189 @@
+.page-heat-schedule.page-streamheat.theme-apex {
+    margin: 0;
+    min-height: 100vh;
+    height: 100vh;
+    overflow: hidden;
+    align-items: stretch;
+    justify-content: stretch;
+    padding: clamp(0.75rem, 1.5vw, 1.25rem);
+    box-sizing: border-box;
+}
+
+.page-heat-schedule .apex-canvas {
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    min-height: 0;
+    max-height: none;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: clamp(0.75rem, 1.5vw, 1.25rem);
+    box-sizing: border-box;
+}
+
+.page-heat-schedule .apex-header {
+    flex: 0 0 auto;
+}
+
+.page-heat-schedule .apex-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.heat-schedule-title {
+    font-size: clamp(1.4rem, 2.8vw, 2.4rem);
+}
+
+.heat-schedule-root {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    position: relative;
+    width: 100%;
+}
+
+.heat-schedule-root.is-loading,
+.heat-schedule-root.is-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--apex-text-secondary);
+    font-size: 1rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.heat-schedule-class {
+    display: none;
+    flex-direction: column;
+    gap: 0.65rem;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+.heat-schedule-class.is-active {
+    display: flex;
+}
+
+.heat-schedule-class.is-hidden {
+    display: none !important;
+}
+
+.heat-schedule-class__title {
+    margin: 0;
+    flex: 0 0 auto;
+    text-align: center;
+    font-family: "Orbitron", sans-serif;
+    font-size: clamp(1.2rem, 2.1vw, 1.75rem);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--apex-accent);
+    border-bottom: 1px solid var(--apex-divider);
+    padding-bottom: 0.45rem;
+}
+
+.heat-schedule-class__heats {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(0.65rem, 1.1vw, 0.9rem);
+    width: 100%;
+}
+
+.heat-schedule-heat {
+    flex: 0 0 auto;
+    width: min(98vw, 1280px);
+    max-width: 100%;
+    background: rgba(0, 10, 25, 0.8);
+    border-radius: 6px;
+    border-left: 3px solid var(--apex-accent);
+    padding: 0.95rem 1.35rem 1.1rem;
+    box-sizing: border-box;
+}
+
+.heat-schedule-heat__title {
+    margin: 0 0 0.7rem;
+    text-align: center;
+    font-size: clamp(1.15rem, 1.95vw, 1.5rem);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--apex-text-primary);
+}
+
+.heat-schedule-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+}
+
+.heat-schedule-grid__row {
+    display: grid;
+    grid-template-columns: repeat(var(--seat-columns, 4), minmax(0, 1fr));
+    gap: clamp(0.55rem, 1.1vw, 1rem);
+    align-items: start;
+    width: 100%;
+}
+
+.heat-schedule-grid__cell {
+    text-align: center;
+    font-size: clamp(1.15rem, 1.6vw, 1.5rem);
+    line-height: 1.25;
+    padding: 0.35rem 0.3rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    hyphens: auto;
+}
+
+.heat-schedule-grid__row--seat .heat-schedule-grid__cell {
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--apex-text-secondary);
+    font-size: clamp(1.05rem, 1.4vw, 1.3rem);
+    white-space: nowrap;
+}
+
+.heat-schedule-grid__row--pilot .heat-schedule-grid__cell {
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--seat-color, var(--apex-accent));
+    text-shadow: 0 0 12px color-mix(in srgb, var(--seat-color, #00d9ff) 40%, transparent);
+    font-size: clamp(1.2rem, 1.75vw, 1.65rem);
+    line-height: 1.2;
+}
+
+.heat-schedule-grid__row--pilot .heat-schedule-grid__cell.is-empty {
+    color: transparent;
+    text-shadow: none;
+}
+
+.heat-schedule-grid__row--band .heat-schedule-grid__cell {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1, "lnum" 1;
+    letter-spacing: 0.04em;
+    color: var(--apex-text-primary);
+    font-size: clamp(1.15rem, 1.6vw, 1.5rem);
+    white-space: nowrap;
+}
+
+.heat-schedule-grid__row--band .heat-schedule-grid__cell.is-empty {
+    color: var(--apex-text-muted);
+}

@@ -5,6 +5,8 @@ var data_dependencies = [
   "leaderboard",
   "current_laps",
   "current_heat",
+  "format_data",
+  "class_data",
 ];
 
 new NodeOverlay({

@@ -5,6 +5,8 @@ var data_dependencies = [
   "leaderboard",
   "current_laps",
   "current_heat",
+  "format_data",
+  "class_data",
 ];
 
 // Store previous total lap count to detect new laps
@@ -45,6 +47,7 @@ NodeOverlay.prototype.showCurrentLaps = function () {
       this.$lapList.prepend(this.buildLapListItem(lap, nodeIndex, i, false));
     }
     previousTotalLapCount = totalLapCount;
+    this.refreshConsecutiveDisplay();
     return;
   }
 
@@ -75,6 +78,7 @@ NodeOverlay.prototype.showCurrentLaps = function () {
     Math.max(allLaps.length - this.options.lapDisplayLimit, 0)
   );
   this.updateFastestLapHighlight(displayLaps, nodeIndex);
+  this.refreshConsecutiveDisplay();
 };
 
 // Update fastest lap highlighting dynamically

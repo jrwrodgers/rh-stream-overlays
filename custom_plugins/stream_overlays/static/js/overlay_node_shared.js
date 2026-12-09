@@ -42,6 +42,85 @@
     popup: "#popup-container",
   };
 
+  var WIN_CONDITION_FASTEST_CONSECUTIVE = 4;
+
+  function padMsPart(value) {
+    return String(value).padEnd(3, "0").slice(0, 3);
+  }
+
+  function parseFormattedLapToMs(str) {
+    if (!str || typeof str !== "string") {
+      return NaN;
+    }
+    var s = str.trim();
+    if (!s || s === "-") {
+      return NaN;
+    }
+    var minSecMatch = s.match(/^(\d+):(\d{1,2})[.:](\d{1,3})$/);
+    if (minSecMatch) {
+      return (
+        (parseInt(minSecMatch[1], 10) * 60 + parseInt(minSecMatch[2], 10)) * 1000 +
+        parseInt(padMsPart(minSecMatch[3]), 10)
+      );
+    }
+    var secMatch = s.match(/^(\d+)[.:](\d{1,3})$/);
+    if (secMatch) {
+      return (
+        parseInt(secMatch[1], 10) * 1000 + parseInt(padMsPart(secMatch[2]), 10)
+      );
+    }
+    return NaN;
+  }
+
+  function getLapDurationMs(lap) {
+    if (!lap || lap.lap_number <= 0) {
+      return NaN;
+    }
+    if (typeof lap.lap_raw === "number" && !isNaN(lap.lap_raw) && lap.lap_raw > 0) {
+      return lap.lap_raw;
+    }
+    var lapRaw = parseFloat(lap.lap_raw);
+    if (!isNaN(lapRaw) && lapRaw > 0) {
+      return lapRaw;
+    }
+    if (typeof lap.lap_time === "number" && !isNaN(lap.lap_time) && lap.lap_time > 0) {
+      return lap.lap_time;
+    }
+    if (typeof lap.time === "number" && !isNaN(lap.time) && lap.time > 0) {
+      return lap.time;
+    }
+    return parseFormattedLapToMs(lap.lap_time_formatted || lap.lap_time || "");
+  }
+
+  function isBetterConsecutive(newLaps, newMs, currentLaps, currentMs) {
+    var normalizedNewLaps = Number.isFinite(newLaps) ? newLaps : 0;
+    var normalizedCurrentLaps = Number.isFinite(currentLaps) ? currentLaps : 0;
+    if (normalizedNewLaps !== normalizedCurrentLaps) {
+      return normalizedNewLaps > normalizedCurrentLaps;
+    }
+    if (isNaN(newMs)) {
+      return false;
+    }
+    return isNaN(currentMs) || newMs < currentMs;
+  }
+
+  function formatMsToRaceTime(ms) {
+    if (!Number.isFinite(ms) || ms < 0) {
+      return "";
+    }
+    var totalSeconds = Math.floor(ms / 1000);
+    var minutes = Math.floor(totalSeconds / 60);
+    var seconds = totalSeconds % 60;
+    var millis = ms % 1000;
+    return (
+      String(minutes) +
+      ":" +
+      String(seconds).padStart(2, "0") +
+      "." +
+      String(millis).padStart(3, "0")
+    );
+  }
+
   function NodeOverlay(options) {
     this.options = $.extend(
       {
@@ -60,6 +139,11 @@
 
     this.previousLapCount = 0;
     this.currentLaps = null;
+    this.formatsById = {};
+    this.classesById = {};
+    this.currentHeat = null;
+    this.primaryLeaderboard = null;
+    this.lastPilotData = null;
 
     this.init();
   }
@@ -96,7 +180,22 @@
     });
 
     socket.on("current_heat", function (msg) {
+      self.currentHeat = msg;
       self.applyHeatColors(msg);
+    });
+
+    socket.on("format_data", function (msg) {
+      self.formatsById = NodeOverlay.indexById(
+        NodeOverlay.toArray(msg.formats),
+        "id"
+      );
+    });
+
+    socket.on("class_data", function (msg) {
+      self.classesById = NodeOverlay.indexById(
+        NodeOverlay.toArray(msg.classes),
+        "id"
+      );
     });
 
     socket.on("current_laps", function (msg) {
@@ -150,12 +249,14 @@
 
   NodeOverlay.prototype.handleLeaderboard = function (msg) {
     if (!msg || !msg.current || !msg.current.leaderboard) {
+      this.primaryLeaderboard = null;
       this.clearPilotInfo();
       return;
     }
 
     var race = msg.current.leaderboard;
     var primaryLeaderboard = race.meta && race.meta.primary_leaderboard;
+    this.primaryLeaderboard = primaryLeaderboard || null;
     var leaderboard = primaryLeaderboard ? race[primaryLeaderboard] : null;
 
     if (!leaderboard) {
@@ -187,6 +288,7 @@
     pilotData,
     primaryLeaderboard
   ) {
+    this.lastPilotData = pilotData;
     var newLapCount = pilotData.laps || 0;
     if (
       this.$popup.length &&
@@ -227,17 +329,154 @@
     }
   };
 
+  NodeOverlay.prototype.isConsecutiveRace = function () {
+    if (this.primaryLeaderboard === "by_consecutives") {
+      return true;
+    }
+    var format = this.getActiveFormat();
+    if (!format) {
+      return false;
+    }
+    return parseInt(format.win_condition, 10) === WIN_CONDITION_FASTEST_CONSECUTIVE;
+  };
+
+  NodeOverlay.prototype.getActiveFormat = function () {
+    var formatId = null;
+    if (this.currentHeat) {
+      formatId =
+        this.currentHeat.heat_format ||
+        this.currentHeat.format_id ||
+        this.currentHeat.format_id_rel;
+    }
+    if (!formatId && this.currentHeat && this.currentHeat.heat_class) {
+      var raceClass = this.classesById[this.currentHeat.heat_class];
+      if (raceClass) {
+        formatId =
+          raceClass.format_id ||
+          raceClass.format_id_rel ||
+          raceClass.race_format;
+      }
+    }
+    return formatId && this.formatsById[formatId]
+      ? this.formatsById[formatId]
+      : null;
+  };
+
+  NodeOverlay.prototype.getConsecutiveTargetLaps = function () {
+    var format = this.getActiveFormat();
+    if (!format) {
+      return null;
+    }
+    var laps = parseInt(format.number_laps_win, 10);
+    return !isNaN(laps) && laps > 0 ? laps : null;
+  };
+
   NodeOverlay.prototype.formatRankStat = function (
     pilotData,
     primaryLeaderboard
   ) {
+    if (this.isConsecutiveRace()) {
+      return this.formatConsecutiveStat(pilotData);
+    }
     if (primaryLeaderboard === "by_fastest_lap") {
       return pilotData.fastest_lap || "";
     }
-    if (primaryLeaderboard === "by_consecutives") {
-      return pilotData.consecutives || "";
-    }
     return pilotData.total_time || "";
+  };
+
+  NodeOverlay.prototype.formatConsecutiveStat = function (pilotData) {
+    var fromLeaderboard = this.formatConsecutiveFromPilot(pilotData);
+    if (fromLeaderboard) {
+      return fromLeaderboard;
+    }
+    return this.formatConsecutiveFromCurrentLaps() || "";
+  };
+
+  NodeOverlay.prototype.formatConsecutiveFromPilot = function (pilotData) {
+    if (!pilotData) {
+      return "";
+    }
+    var base = pilotData.consecutives_base;
+    var time = pilotData.consecutives || pilotData.consecutive;
+    if (base != null && base !== "" && time) {
+      return String(base) + "/" + String(time);
+    }
+    if (time) {
+      return String(time);
+    }
+    return "";
+  };
+
+  NodeOverlay.prototype.formatConsecutiveFromCurrentLaps = function () {
+    if (!this.currentLaps || !this.currentLaps.node_index) {
+      return "";
+    }
+    var nodeIndex = this.currentLaps.node_index[this.streamnode];
+    if (!nodeIndex || !nodeIndex.laps || !nodeIndex.laps.length) {
+      return "";
+    }
+    var best = this.computeBestConsecutiveFromLaps(
+      nodeIndex.laps,
+      this.getConsecutiveTargetLaps()
+    );
+    if (!best || !best.laps || isNaN(best.ms)) {
+      return "";
+    }
+    return String(best.laps) + "/" + formatMsToRaceTime(best.ms);
+  };
+
+  NodeOverlay.prototype.computeBestConsecutiveFromLaps = function (
+    laps,
+    targetLaps
+  ) {
+    var raceLaps = [];
+    for (var i = 0; i < laps.length; i++) {
+      var lap = laps[i];
+      if (!lap || lap.lap_number <= 0) {
+        continue;
+      }
+      var duration = getLapDurationMs(lap);
+      if (!isNaN(duration) && duration > 0) {
+        raceLaps.push(duration);
+      }
+    }
+    if (!raceLaps.length) {
+      return null;
+    }
+
+    var maxWindow = targetLaps
+      ? Math.min(raceLaps.length, targetLaps)
+      : raceLaps.length;
+    var bestLaps = 0;
+    var bestMs = Number.POSITIVE_INFINITY;
+
+    for (var windowSize = 1; windowSize <= maxWindow; windowSize++) {
+      for (var start = 0; start <= raceLaps.length - windowSize; start++) {
+        var sum = 0;
+        for (var offset = 0; offset < windowSize; offset++) {
+          sum += raceLaps[start + offset];
+        }
+        if (isBetterConsecutive(windowSize, sum, bestLaps, bestMs)) {
+          bestLaps = windowSize;
+          bestMs = sum;
+        }
+      }
+    }
+
+    if (!bestLaps || !Number.isFinite(bestMs)) {
+      return null;
+    }
+    return { laps: bestLaps, ms: bestMs };
+  };
+
+  NodeOverlay.prototype.refreshConsecutiveDisplay = function () {
+    if (!this.isConsecutiveRace() || !this.$totalTime.length) {
+      return;
+    }
+    var display = this.formatConsecutiveStat(this.lastPilotData);
+    if (display) {
+      this.$totalTime.text(display);
+    }
   };
 
   NodeOverlay.prototype.showCurrentLaps = function () {
@@ -268,6 +507,8 @@
       var lap = laps[i];
       this.$lapList.prepend(this.buildLapListItem(lap, nodeIndex, i));
     }
+
+    this.refreshConsecutiveDisplay();
   };
 
   NodeOverlay.prototype.buildLapListItem = function (lap, nodeIndex, index) {
@@ -328,6 +569,7 @@
   };
 
   NodeOverlay.prototype.clearPilotInfo = function () {
+    this.lastPilotData = null;
     if (this.$position.length) {
       this.$position.text("");
     }
@@ -369,19 +611,37 @@
   };
 
   NodeOverlay.prototype.objectValues = function (obj) {
-    if (!obj) {
+    return NodeOverlay.toArray(obj);
+  };
+
+  NodeOverlay.toArray = function (collection) {
+    if (!collection) {
       return [];
     }
+    if (Array.isArray(collection)) {
+      return collection;
+    }
     if (Object.values) {
-      return Object.values(obj);
+      return Object.values(collection);
     }
     var values = [];
-    for (var key in obj) {
-      if (Object.prototype.hasOwnProperty.call(obj, key)) {
-        values.push(obj[key]);
+    for (var key in collection) {
+      if (Object.prototype.hasOwnProperty.call(collection, key)) {
+        values.push(collection[key]);
       }
     }
     return values;
+  };
+
+  NodeOverlay.indexById = function (collection, idField) {
+    var map = {};
+    for (var i = 0; i < collection.length; i++) {
+      var entry = collection[i];
+      if (entry && typeof entry[idField] !== "undefined") {
+        map[entry[idField]] = entry;
+      }
+    }
+    return map;
   };
 
   window.NodeOverlay = NodeOverlay;

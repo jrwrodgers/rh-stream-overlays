@@ -25,6 +25,7 @@ overlays: dict = {
         "all_heats": True,
         "heat": True,
         "lap_progress": True,
+        "heat_schedule": True,
     },
 }
 
@@ -393,6 +394,7 @@ class StreamOverlays:
                     show_last_heat_results=features.get("last_heat_results", False),
                     show_all_heats=features.get("all_heats", False),
                     show_lap_progress=features.get("lap_progress", False),
+                    show_heat_schedule=features.get("heat_schedule", False),
                 )
                 self._rhapi.ui.register_markdown(
                     panel_id, f"{overlay_name}-Heat", heat_markdown
@@ -431,6 +433,14 @@ class StreamOverlays:
                 )
             if features.get("lap_progress"):
                 lines.append(f"- [Lap progress]({base}/heat/lap_progress)\n")
+            if features.get("heat_schedule"):
+                lines.append(f"- [Heat schedule (all classes)]({base}/heat/schedule)\n")
+                for race_class in race_classes:
+                    cid = race_class.id
+                    cname = getattr(race_class, "name", "") or f"class {cid}"
+                    lines.append(
+                        f"- [Heat schedule — {cname}]({base}/heat/schedule/{cid})\n"
+                    )
         if features.get("leaderboard"):
             lines.append("### Leaderboard\n")
             lines.append(f"- [Overall (class 0)]({base}/leaderboard/0/overall)\n")
@@ -572,6 +582,20 @@ def initialize(rhapi: object) -> None:
             getOption=rhapi.db.option,
             getConfig=rhapi.config.get_item,
             __=rhapi.__,
+        )
+
+    @bp.route("/stream/overlay/<string:name>/heat/schedule")
+    @bp.route("/stream/overlay/<string:name>/heat/schedule/<int:class_id>")
+    def render_heat_schedule_overlay(name: str, class_id: int = 0) -> str:
+        """Render the heat schedule overlay grouped by class."""
+        return templating.render_template(
+            f"stream/heat/heat_schedule_{name}.html",
+            serverInfo=None,
+            getOption=rhapi.db.option,
+            getConfig=rhapi.config.get_item,
+            __=rhapi.__,
+            class_id=class_id,
+            num_nodes=len(rhapi.interface.seats),
         )
 
     @bp.route("/stream/overlay/<string:name>/leaderboard/<int:class_id>/all_heats")

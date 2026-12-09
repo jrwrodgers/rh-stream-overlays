@@ -47,10 +47,10 @@ html.apex-theme-page .socket-warning {
   margin: 0;
   padding: 0.85rem 2.85rem 0.85rem 3.5rem;
   border-radius: 999px;
-  border: 1px solid var(--apex-border);
-  color: var(--apex-text-primary);
+  border: 1px solid rgba(72, 255, 122, 0.55);
+  color: #48ff7a;
   background: linear-gradient(130deg, rgba(5, 7, 14, 0.98), rgba(10, 16, 30, 0.9));
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 0 25px var(--apex-accent-glow);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 0 28px rgba(72, 255, 122, 0.45);
   backdrop-filter: var(--apex-blur);
   -webkit-backdrop-filter: var(--apex-blur);
   font-family: "Rajdhani", sans-serif;
@@ -58,7 +58,7 @@ html.apex-theme-page .socket-warning {
   letter-spacing: 0.35em;
   text-transform: uppercase;
   text-align: center;
-  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.7);
+  text-shadow: 0 0 14px rgba(72, 255, 122, 0.9), 0 3px 12px rgba(0, 0, 0, 0.7);
   overflow: hidden;
   line-height: 1.2;
   pointer-events: none;
@@ -73,8 +73,8 @@ html.apex-theme-page .socket-warning::before {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: #ff6b6b;
-  box-shadow: 0 0 10px rgba(255, 107, 107, 0.8), 0 0 20px rgba(255, 107, 107, 0.4);
+  background: #48ff7a;
+  box-shadow: 0 0 10px rgba(72, 255, 122, 0.95), 0 0 22px rgba(72, 255, 122, 0.55);
   transform: translateY(-50%);
   animation: apexSocketPulse 1.3s ease-in-out infinite;
 }

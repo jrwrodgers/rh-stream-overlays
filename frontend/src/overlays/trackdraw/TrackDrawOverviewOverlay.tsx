@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/ho
 import type { OverlayRuntimeConfig } from "../../core/overlayRuntime";
 import { asNumber, asRecord, asString } from "../../core/primitives";
 import { useRaceState } from "../../core/raceStore";
+import { getThemeConfig, themePageClasses } from "../../themes/index";
 import { createTrackDrawRenderer } from "./trackCore/renderer";
 
 // ---------------------------------------------------------------------------
@@ -186,7 +187,7 @@ export function TrackDrawOverviewOverlay({
 
   useEffect(() => {
     if (!svgRef.current || !containerRef.current) return;
-    const renderer = createTrackDrawRenderer(svgRef.current, containerRef.current, runtime.theme);
+    const renderer = createTrackDrawRenderer(svgRef.current, containerRef.current, getThemeConfig(runtime.theme).layout);
     renderer.loadTrack();
     return () => renderer.destroy();
   }, []);
@@ -214,9 +215,9 @@ export function TrackDrawOverviewOverlay({
 
   // -- Theme on <html> --
   useEffect(() => {
-    const cls = `${runtime.theme}-theme-page`;
-    document.documentElement.classList.add(cls);
-    return () => document.documentElement.classList.remove(cls);
+    const classes = themePageClasses(runtime.theme);
+    document.documentElement.classList.add(...classes);
+    return () => document.documentElement.classList.remove(...classes);
   }, [runtime.theme]);
 
   // -- Pilots state --

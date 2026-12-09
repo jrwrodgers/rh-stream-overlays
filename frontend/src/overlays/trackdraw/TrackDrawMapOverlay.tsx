@@ -2,6 +2,7 @@ import { useEffect, useRef } from "preact/hooks";
 import { ConnectionWarning } from "../../components/ConnectionWarning";
 import type { OverlayRuntimeConfig } from "../../core/overlayRuntime";
 import { useRaceState } from "../../core/raceStore";
+import { getThemeConfig } from "../../themes/index";
 import { createTrackDrawRenderer } from "./trackCore/renderer";
 
 export function TrackDrawMapOverlay({ runtime }: { runtime: OverlayRuntimeConfig }) {
@@ -11,7 +12,7 @@ export function TrackDrawMapOverlay({ runtime }: { runtime: OverlayRuntimeConfig
 
   useEffect(() => {
     if (!svgRef.current || !containerRef.current) return;
-    const renderer = createTrackDrawRenderer(svgRef.current, containerRef.current, runtime.theme);
+    const renderer = createTrackDrawRenderer(svgRef.current, containerRef.current, getThemeConfig(runtime.theme).layout);
     renderer.loadTrack();
     return () => renderer.destroy();
   }, []);

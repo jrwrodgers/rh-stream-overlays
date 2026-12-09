@@ -4,6 +4,7 @@ import type { OverlayRuntimeConfig } from "../../core/overlayRuntime";
 import { asNumber, asRecord, asString, objectValues } from "../../core/primitives";
 import { useRaceState } from "../../core/raceStore";
 import type { NormalizedFrequencyData, RawRecord } from "../../core/rotorhazardTypes";
+import { getThemeConfig, themePageClasses } from "../../themes/index";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -206,13 +207,14 @@ export function HeatOverlay({ runtime }: { runtime: OverlayRuntimeConfig }) {
   } = state;
 
   const theme = runtime.theme;
-  const layout = getThemeLayout(theme);
+  const layoutTheme = getThemeConfig(theme).layout;
+  const layout = getThemeLayout(layoutTheme);
 
   // Theme class on <html>
   useEffect(() => {
-    const cls = `${theme}-theme-page`;
-    document.documentElement.classList.add(cls);
-    return () => document.documentElement.classList.remove(cls);
+    const classes = themePageClasses(theme);
+    document.documentElement.classList.add(...classes);
+    return () => document.documentElement.classList.remove(...classes);
   }, [theme]);
 
   const currentHeatId = currentHeat?.currentHeatId ?? null;
@@ -250,7 +252,9 @@ export function HeatOverlay({ runtime }: { runtime: OverlayRuntimeConfig }) {
   return (
     <>
       <ConnectionWarning connection={connection} />
-      <main class={`page-streamheat theme-${theme}`}>
+      <main
+        class={`page-streamheat theme-${layoutTheme}${layoutTheme === theme ? "" : ` theme-${theme}`}`}
+      >
         <div class={`heat-wrapper ${layout.container}`}>
           <div class={`heat-header ${layout.header}`}>
             <div class={layout.headerTop}>

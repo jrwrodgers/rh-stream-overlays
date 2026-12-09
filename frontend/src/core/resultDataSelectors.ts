@@ -7,16 +7,40 @@ export type ClassLeaderboardDisplayType =
   | "by_race_time"
   | string;
 
+/** A column from a RotorHazard ranking method, e.g. { name: "points", label: "Points" }. */
+export type RankField = { label: string; name: string };
+
 export type OverallResults = {
+  className: string;
   entries: LeaderboardEntry[];
+  rankFields: RankField[];
   title: string;
 };
 
 export type ClassResults = {
+  className: string;
+  /** Primary leaderboard key, or "ranking" when the class uses a ranking method. */
   displayType: ClassLeaderboardDisplayType;
   entries: LeaderboardEntry[];
+  rankFields: RankField[];
   title: string;
 };
+
+type ClassRanking = { entries: LeaderboardEntry[]; rankFields: RankField[] };
+
+/** Rows and columns from a class's ranking (points formats), or null when it has none. */
+function selectRanking(currentClass: RawRecord): ClassRanking | null {
+  const ranking = asRecord(currentClass.ranking);
+  const entries = objectValues(ranking.ranking)
+    .map(normalizeSavedEntry)
+    .filter((e): e is LeaderboardEntry => e !== null);
+  if (entries.length === 0) return null;
+  const rankFields = objectValues(asRecord(ranking.meta).rank_fields)
+    .map(asRecord)
+    .map((field) => ({ label: asString(field.label) ?? "", name: asString(field.name) ?? "" }))
+    .filter((field) => field.name !== "");
+  return { entries, rankFields };
+}
 
 function normalizeSavedEntry(value: unknown): LeaderboardEntry | null {
   const raw = asRecord(value);
@@ -53,7 +77,8 @@ function resolveClass(
 export function selectOverallResults(
   resultData: RawRecord | null,
   requestedClassId: number | null,
-  currentHeat: NormalizedCurrentHeat | null
+  currentHeat: NormalizedCurrentHeat | null,
+  { useRanking = false }: { useRanking?: boolean } = {}
 ): OverallResults | null {
   if (!resultData || Object.keys(asRecord(resultData.heats)).length === 0) return null;
 
@@ -63,6 +88,14 @@ export function selectOverallResults(
   const currentClass = resolveClass(resultData, classId);
   if (!currentClass) return null;
 
+  const name = asString(currentClass.name);
+  const fallbackId = asNumber(currentClass.id) ?? classId;
+  const className = name ?? `Class ${fallbackId}`;
+  const title = `${className} - Overall Ranking`;
+
+  const ranking = useRanking ? selectRanking(currentClass) : null;
+  if (ranking) return { className, ...ranking, title };
+
   const leaderboard = asRecord(currentClass.leaderboard);
   const meta = asRecord(leaderboard.meta);
   const primary = asString(meta.primary_leaderboard);
@@ -70,17 +103,14 @@ export function selectOverallResults(
     .map(normalizeSavedEntry)
     .filter((e): e is LeaderboardEntry => e !== null);
 
-  const name = asString(currentClass.name);
-  const fallbackId = asNumber(currentClass.id) ?? classId;
-  const title = name ? `${name} - Overall Ranking` : `Class ${fallbackId} - Overall Ranking`;
-
-  return { entries, title };
+  return { className, entries, rankFields: [], title };
 }
 
 export function selectClassResults(
   resultData: RawRecord | null,
   requestedClassId: number | null,
-  currentHeat: NormalizedCurrentHeat | null
+  currentHeat: NormalizedCurrentHeat | null,
+  { useRanking = false }: { useRanking?: boolean } = {}
 ): ClassResults | null {
   if (!resultData || Object.keys(asRecord(resultData.heats)).length === 0) return null;
 
@@ -90,6 +120,14 @@ export function selectClassResults(
   const currentClass = resolveClass(resultData, classId);
   if (!currentClass) return null;
 
+  const name = asString(currentClass.name);
+  const fallbackId = asNumber(currentClass.id) ?? classId;
+  const className = name ?? `Class ${fallbackId}`;
+  const title = `Leaderboard - ${className}`;
+
+  const ranking = useRanking ? selectRanking(currentClass) : null;
+  if (ranking) return { className, displayType: "ranking", ...ranking, title };
+
   const leaderboard = asRecord(currentClass.leaderboard);
   const meta = asRecord(leaderboard.meta);
   const displayType = asString(meta.primary_leaderboard) ?? "by_race_time";
@@ -97,9 +135,5 @@ export function selectClassResults(
     .map(normalizeSavedEntry)
     .filter((e): e is LeaderboardEntry => e !== null);
 
-  const name = asString(currentClass.name);
-  const fallbackId = asNumber(currentClass.id) ?? classId;
-  const title = name ? `Leaderboard - ${name}` : `Leaderboard - Class ${fallbackId}`;
-
-  return { displayType, entries, title };
+  return { className, displayType, entries, rankFields: [], title };
 }

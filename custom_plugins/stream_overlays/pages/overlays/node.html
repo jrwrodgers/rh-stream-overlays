@@ -9,6 +9,8 @@
   id="overlay-root"
   data-theme="{{ theme_name }}"
   data-node="{{ node_id }}"
+  data-consecutives-count="{{ getOption('consecutivesCount') }}"
+  data-min-lap-sec="{{ getOption('MinLapSec') }}"
 ></div>
 <script type="module" src="{{ url_for('stream_overlays.static', filename='dist/node.js') }}"></script>
 {% endblock %}

@@ -46,6 +46,13 @@ overlays: dict = {
         "heat": True,
         "trackdraw_map": True,
     },
+    "DROX": {
+        "node": True,
+        "topbar": True,
+        "leaderboard": True,
+        "heat": True,
+        "trackdraw_map": True,
+    },
 }
 
 

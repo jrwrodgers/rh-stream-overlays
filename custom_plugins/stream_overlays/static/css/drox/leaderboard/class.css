@@ -1,0 +1,88 @@
+/* DROx class leaderboard (§5.4). */
+@import url("./common.css");
+
+#header .left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+#header .right {
+  margin-left: auto;
+  display: grid;
+  gap: 1rem;
+  min-width: min(40vw, 520px);
+  color: var(--apex-text-secondary);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  justify-items: end;
+}
+
+#header .right .label {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.leaderboard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.info {
+  min-height: 64px;
+  padding: 0 1rem 0 80px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.info .left {
+  flex: 1;
+  min-width: 0;
+}
+
+.info .right {
+  display: grid;
+  gap: 1rem;
+  min-width: min(40vw, 520px);
+  align-items: center;
+  justify-items: end;
+  color: var(--apex-text-secondary);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+.info .right p {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+#currentIndexIndicator {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  padding: 0.25rem 0.55rem;
+  background: rgba(0, 10, 25, 0.9);
+  border: 1px solid var(--apex-divider);
+  border-radius: 4px;
+  font-size: 0.9rem;
+  color: var(--apex-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+#currentIndexIndicator .indicator-short {
+  display: none;
+}
+
+@media (max-height: 720px) {
+  #currentIndexIndicator .indicator-long { display: none; }
+  #currentIndexIndicator .indicator-short { display: inline; }
+}

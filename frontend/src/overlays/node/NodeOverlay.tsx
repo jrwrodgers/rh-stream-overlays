@@ -4,10 +4,10 @@ import { contrastHex, formatCallsign } from "../../core/formatting";
 import type { OverlayRuntimeConfig } from "../../core/overlayRuntime";
 import { asNumber, asRecord, asString, objectValues } from "../../core/primitives";
 import { useRaceState } from "../../core/raceStore";
-import { apexTheme } from "../../themes/apex";
-import { ddsTheme } from "../../themes/dds";
-import { lcdrTheme } from "../../themes/lcdr";
+import { bestConsecutiveWindow, formatConsecutive, secondsFrom } from "../../themes/drox/format";
+import { getThemeConfig, themePageClasses } from "../../themes/index";
 import type { OverlayThemeConfig } from "../../themes/types";
+import type { LeaderboardEntry, NormalizedLeaderboard } from "../../core/rotorhazardTypes";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -40,12 +40,6 @@ function resolveColor(value: unknown): string | null {
   return null;
 }
 
-function themeConfig(name: string): OverlayThemeConfig {
-  if (name === "apex") return apexTheme;
-  if (name === "lcdr") return lcdrTheme;
-  return ddsTheme;
-}
-
 function ordinal(pos: number): string {
   const suffixes = ["th", "st", "nd", "rd"];
   const mod = pos % 100;
@@ -56,9 +50,19 @@ function ordinal(pos: number): string {
 // Lap list helpers
 // ---------------------------------------------------------------------------
 
+type LapItemOptions = {
+  limit: number;
+  /** Minimum lap time in ms; laps below it get a warning. */
+  minLapMs: number;
+  /** Skip the warning on the holeshot (lap 0). */
+  ignoreHoleshot: boolean;
+  /** Show S.mmm from lap_raw instead of RotorHazard's formatted time. */
+  seconds: boolean;
+};
+
 function buildLapItems(
   nodeData: Record<string, unknown>,
-  limit: number
+  { limit, minLapMs, ignoreHoleshot, seconds }: LapItemOptions
 ): LapItem[] {
   const lapsRaw = objectValues(nodeData.laps);
   const fastestIndex = asNumber(nodeData.fastest_lap_index);
@@ -68,8 +72,9 @@ function buildLapItems(
     const lapNumber = asNumber(l.lap_number) ?? 0;
     const lapIndex = asNumber(l.lap_index) ?? 0;
     const lapRaw = asNumber(l.lap_raw) ?? 0;
-    const lapTimeFormatted =
-      asString(l.lap_time_formatted) ?? asString(l.lap_time) ?? "—";
+    const lapTimeFormatted = seconds
+      ? secondsFrom(l.lap_raw, l.lap_time_formatted ?? l.lap_time)
+      : asString(l.lap_time_formatted) ?? asString(l.lap_time) ?? "—";
     return {
       lapNumber,
       lapIndex,
@@ -77,11 +82,55 @@ function buildLapItems(
       lapTimeFormatted,
       isFastest: fastestIndex !== null && lapIndex === fastestIndex,
       isFromStart: lapNumber === 0,
-      isMinLapWarning: lapRaw > 0 && lapRaw < 1500,
+      isMinLapWarning:
+        lapRaw > 0 && lapRaw < minLapMs && !(ignoreHoleshot && lapNumber === 0),
     };
   });
 
-  return items.slice(-limit);
+  return Number.isFinite(limit) ? items.slice(-limit) : items;
+}
+
+/** Lap times in ms for every lap after the holeshot. */
+function lapTimesMs(nodeData: Record<string, unknown>): number[] {
+  return objectValues(nodeData.laps)
+    .map(asRecord)
+    .filter((lap) => (asNumber(lap.lap_number) ?? 0) > 0)
+    .map((lap) => asNumber(lap.lap_raw) ?? 0)
+    .filter((ms) => ms > 0);
+}
+
+/**
+ * The big time on the node card in seconds format, chosen by the primary
+ * leaderboard: total time, fastest lap, or N/S.mmm for consecutives.
+ */
+function secondsTimeDisplay(
+  entry: LeaderboardEntry | null,
+  leaderboard: NormalizedLeaderboard | null,
+  nodeData: Record<string, unknown>,
+  fallbackConsecutivesCount: number
+): string {
+  const raw = entry?.raw ?? {};
+  const race = asRecord(asRecord(asRecord(leaderboard?.raw).current).leaderboard);
+  const meta = asRecord(race.meta);
+  const primary = leaderboard?.primary ?? null;
+  const isConsecutives =
+    primary === "by_consecutives" || asNumber(meta.win_condition) === 4;
+
+  if (isConsecutives) {
+    const fromLeaderboard = formatConsecutive(
+      raw.consecutives_base,
+      raw.consecutives_raw ?? raw.consecutives,
+      ""
+    );
+    if (fromLeaderboard) return fromLeaderboard;
+    const count = asNumber(meta.consecutives_count) ?? fallbackConsecutivesCount;
+    const window = bestConsecutiveWindow(lapTimesMs(nodeData), count);
+    return window ? formatConsecutive(count, window.totalMs) : "—";
+  }
+  if (primary === "by_fastest_lap") {
+    return secondsFrom(raw.fastest_lap_raw, raw.fastest_lap);
+  }
+  return secondsFrom(raw.total_time_raw, raw.total_time);
 }
 
 // ---------------------------------------------------------------------------
@@ -110,7 +159,15 @@ function LapItemDDS({ item }: { item: LapItem }) {
 // Apex lap items
 // ---------------------------------------------------------------------------
 
-function LapItemApex({ item, isNew }: { item: LapItem; isNew: boolean }) {
+function LapItemApex({
+  item,
+  isNew,
+  holeshotLabel,
+}: {
+  item: LapItem;
+  isNew: boolean;
+  holeshotLabel: string;
+}) {
   const [showNew, setShowNew] = useState(isNew);
 
   useEffect(() => {
@@ -129,7 +186,7 @@ function LapItemApex({ item, isNew }: { item: LapItem; isNew: boolean }) {
     .filter(Boolean)
     .join(" ");
 
-  const label = item.isFromStart ? "S" : String(item.lapNumber);
+  const label = item.isFromStart ? holeshotLabel : String(item.lapNumber);
 
   return (
     <li class={classes || undefined}>
@@ -290,6 +347,8 @@ function ApexLayout({
   lapItems,
   showPopup,
   prevLapCount,
+  showAllLaps,
+  holeshotLabel,
 }: {
   position: string;
   posOrdinal: string;
@@ -300,6 +359,8 @@ function ApexLayout({
   lapItems: LapItem[];
   showPopup: boolean;
   prevLapCount: number;
+  showAllLaps: boolean;
+  holeshotLabel: string;
 }) {
   return (
     <main class="page-streamnode apex-theme">
@@ -338,12 +399,13 @@ function ApexLayout({
             </div>
           </div>
           <div class="laps-section">
-            <ul class="laps-list" id="pilot_lap-times">
+            <ul class={`laps-list${showAllLaps ? " show-all-laps" : ""}`} id="pilot_lap-times">
               {lapItems.map((item) => (
                 <LapItemApex
                   key={item.lapIndex}
                   item={item}
                   isNew={item.lapIndex === lapCount - 1 && lapCount > prevLapCount}
+                  holeshotLabel={holeshotLabel}
                 />
               ))}
             </ul>
@@ -362,21 +424,34 @@ function ApexLayout({
 export function NodeOverlay({ runtime }: { runtime: OverlayRuntimeConfig }) {
   const state = useRaceState();
   const nodeIndex = runtime.node ?? 0;
-  const theme = themeConfig(runtime.theme);
+  const theme: OverlayThemeConfig = getThemeConfig(runtime.theme);
+  const seconds = theme.timeFormat === "seconds";
+  const raceRunning = state.raceStatus?.label === "running";
+  const showAllLaps = Boolean(theme.showAllLapsWhenNotRunning) && !raceRunning;
 
   // --- extract leaderboard entry ---
   const entry = state.leaderboard?.entries.find((e) => e.node === nodeIndex) ?? null;
   const position = entry?.position ?? null;
   const callsign = formatCallsign(entry?.callsign ?? null, "—");
   const lapCount = entry?.laps ?? 0;
-  const lastLap = entry?.lastLap ?? "—";
-  const totalTime = entry?.totalTime ?? "—";
+  const nodeData = asRecord(state.currentLaps?.nodeIndex?.[String(nodeIndex)]);
+  const lastLap = seconds
+    ? secondsFrom(entry?.raw.last_lap_raw, entry?.lastLap)
+    : entry?.lastLap ?? "—";
+  const totalTime = seconds
+    ? secondsTimeDisplay(entry, state.leaderboard, nodeData, runtime.consecutivesCount)
+    : entry?.totalTime ?? "—";
   const posStr = position !== null ? String(position) : "—";
   const posOrdinal = position !== null ? ordinal(position) : "";
 
   // --- extract node laps ---
-  const nodeData = asRecord(state.currentLaps?.nodeIndex?.[String(nodeIndex)]);
-  const lapItems = buildLapItems(nodeData, theme.lapDisplayLimit);
+  const lapItems = buildLapItems(nodeData, {
+    limit: showAllLaps ? Number.POSITIVE_INFINITY : theme.lapDisplayLimit,
+    // Other themes keep their fixed 1.5s warning; DROx uses the RotorHazard option.
+    minLapMs: theme.name === "drox" ? (runtime.minLapMs ?? 0) : 1500,
+    ignoreHoleshot: theme.name === "drox",
+    seconds,
+  });
 
   // --- pilot color ---
   const heatNodes = asRecord(state.currentHeat?.heatNodes);
@@ -397,9 +472,9 @@ export function NodeOverlay({ runtime }: { runtime: OverlayRuntimeConfig }) {
 
   // --- theme class on <html> ---
   useEffect(() => {
-    const cls = `${runtime.theme}-theme-page`;
-    document.documentElement.classList.add(cls);
-    return () => document.documentElement.classList.remove(cls);
+    const classes = themePageClasses(runtime.theme);
+    document.documentElement.classList.add(...classes);
+    return () => document.documentElement.classList.remove(...classes);
   }, [runtime.theme]);
 
   // --- popup animation ---
@@ -411,7 +486,7 @@ export function NodeOverlay({ runtime }: { runtime: OverlayRuntimeConfig }) {
   useEffect(() => {
     const prev = prevLapCountRef.current;
     if (lapCount > prev && prev >= 0) {
-      if (theme.nodeAnimation === "zoom") {
+      if (theme.nodeAnimation === "zoom" || theme.nodeAnimation === "drop") {
         setShowPopup(true);
         const t = setTimeout(() => setShowPopup(false), 2900);
         return () => clearTimeout(t);
@@ -441,13 +516,15 @@ export function NodeOverlay({ runtime }: { runtime: OverlayRuntimeConfig }) {
   return (
     <>
       <ConnectionWarning connection={state.connection} />
-      {runtime.theme === "apex" ? (
+      {theme.layout === "apex" ? (
         <ApexLayout
           {...layoutProps}
           showPopup={showPopup}
           prevLapCount={prevLapCount}
+          showAllLaps={showAllLaps}
+          holeshotLabel={theme.name === "drox" ? "HS" : "S"}
         />
-      ) : runtime.theme === "lcdr" ? (
+      ) : theme.layout === "lcdr" ? (
         <LcdrLayout {...layoutProps} popupTop={popupTop} />
       ) : (
         <DdsLayout {...layoutProps} popupTop={popupTop} />
